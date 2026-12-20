@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12131a">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>مبادئ الإحصاء — اللعبة</title>
+<style>
+:root{
+  --bg:#f4f1ea; --bg2:#ece7db; --card:#ffffff; --ink:#141821; --muted:#6b7280; --line:#e3ddd0;
+  --accent:#6d28d9; --accent2:#0f766e; --accent-ink:#ffffff; --glow:rgba(109,40,217,.28);
+  --ok:#12803c; --ok-bg:#e8f8ee; --ok-line:#b9e6c9;
+  --bad:#be123c; --bad-bg:#fdecef; --bad-line:#f4c2cc;
+  --gold:#c2790a; --gold-bg:#fff3d4; --gold-line:#f0d79a;
+  --book:#8a5a00; --book-bg:#fdf1d6; --book-line:#eccf94;
+  --track:#e3ddd0;
+  --trail:#d7cfbe;
+  --shadow:0 2px 4px rgba(20,24,29,.05), 0 10px 24px rgba(20,24,29,.06);
+  --r:18px;
+  --sat:env(safe-area-inset-top,0px);
+  --sab:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0b0e14; --bg2:#11151e; --card:#161b25; --ink:#e9eef6; --muted:#93a0b1; --line:#242c39;
+    --accent:#a78bfa; --accent2:#34d399; --accent-ink:#0b0e14; --glow:rgba(167,139,250,.30);
+    --ok:#4ade80; --ok-bg:#12261a; --ok-line:#1e4a30;
+    --bad:#fb7185; --bad-bg:#2a1219; --bad-line:#5c2331;
+    --gold:#fbbf24; --gold-bg:#2a2312; --gold-line:#4d3f1c;
+    --book:#f0c15a; --book-bg:#2a2313; --book-line:#4d3f1c;
+    --track:#242c39;
+    --trail:#2d3646;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#app{-webkit-user-select:none;user-select:none}
+[hidden]{display:none !important}
+html,body{overflow-x:hidden}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,"Geeza Pro",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  font-size:17px;line-height:1.65;
+  background-image:radial-gradient(circle at 12% 0%, var(--glow), transparent 42%), radial-gradient(circle at 92% 8%, color-mix(in srgb, var(--accent2) 18%, transparent), transparent 40%);
+  background-repeat:no-repeat;
+  background-size:100% 420px;
+  min-height:100vh;
+}
+#app{max-width:640px;margin:0 auto;padding-bottom:calc(18px + var(--sab))}
+button{font-family:inherit}
+h1,h2,h3{margin:0}
+.ic{width:22px;height:22px;display:block;fill:currentColor}
+
+/* ---------- top bar / map ---------- */
+.topbar{display:flex;align-items:center;gap:10px;padding:calc(12px + var(--sat)) 14px 6px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
+.brand h1{font-size:19px;font-weight:800;line-height:1.25}
+.brand .sub{font-size:12.5px;color:var(--muted);margin-top:1px}
+.mascot{width:46px;height:46px;flex:0 0 auto;animation:float 3.4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.mascot .eye{transform-box:fill-box;transform-origin:center;transition:transform .18s ease}
+.mascot.happy .eye{transform:scaleY(.3)}
+.mascot.sad .eye{transform:scaleY(.45) translateY(1px)}
+.mascot .mouth{transform-box:fill-box;transform-origin:center;transition:transform .18s ease}
+.mascot.sad .mouth{transform:scaleY(-.8) translateY(2px)}
+.tools{display:flex;gap:6px;flex:0 0 auto}
+.iconbtn{
+  width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);
+  color:var(--muted);display:grid;place-items:center;padding:0;
+}
+.iconbtn:active{transform:scale(.94)}
+.iconbtn.muted{color:var(--bad)}
+.iconbtn .slash{display:none}
+.iconbtn.muted .slash{display:block}
+.iconbtn.muted .wave{display:none}
+
+.credit{line-height:1.35;margin-top:3px}
+.credit .c1{display:block;font-size:11.5px;font-weight:700;color:var(--ink)}
+.credit .c2{display:block;font-size:11px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 14px 4px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:7px 6px;text-align:center;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:17px;font-weight:900;line-height:1.2}
+.stat span{font-size:11.5px;color:var(--muted)}
+.stat.gold b{color:var(--gold)}
+.stat.fire b{color:var(--accent2)}
+
+.mapwrap{position:relative;margin:10px 14px 0;padding:0}
+.trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.node{
+  position:absolute;transform:translate(-50%,0);width:74px;padding:0;border:0;background:none;
+  display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:inherit;
+}
+.disc{
+  width:64px;height:64px;border-radius:50%;display:grid;place-items:center;position:relative;
+  font-size:23px;font-weight:900;background:var(--card);border:3px solid var(--line);color:var(--muted);
+  box-shadow:var(--shadow);transition:transform .12s ease;
+}
+.node:active .disc{transform:scale(.94)}
+.node.open .disc{border-color:color-mix(in srgb,var(--accent) 55%, var(--line));color:var(--ink)}
+.node.done .disc{border-color:var(--gold);background:var(--gold-bg);color:var(--gold)}
+.node.cur .disc{
+  border-color:var(--accent);background:var(--accent);color:var(--accent-ink);
+  box-shadow:0 0 0 5px var(--glow), 0 8px 20px var(--glow);
+}
+.node.cur .disc::after{
+  content:"";position:absolute;inset:-5px;border-radius:50%;
+  border:2.5px solid var(--accent);opacity:.5;animation:ring 1.9s ease-out infinite;pointer-events:none;
+}
+@keyframes ring{0%{transform:scale(.94);opacity:.55}70%{opacity:.12}100%{transform:scale(1.32);opacity:0}}
+.node.locked .disc{opacity:.55;background:var(--bg2)}
+.node.locked{cursor:default}
+.node .stars{display:flex;gap:2px;height:15px;align-items:center}
+.st{font-size:12px;line-height:1;color:var(--line)}
+.st.on{color:var(--gold);text-shadow:0 1px 0 rgba(0,0,0,.06)}
+.node .lock{width:15px;height:15px;position:absolute;bottom:-1px;left:-1px;background:var(--card);border-radius:50%;padding:2px;fill:var(--muted)}
+.node.cur .tag{position:absolute;top:-13px;box-shadow:0 2px 6px var(--glow);background:var(--accent);color:var(--accent-ink);font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.mapfoot{padding:14px 14px 0;font-size:12.5px;color:var(--muted);text-align:center;line-height:1.6}
+.note{background:var(--book-bg);border:1px solid var(--book-line);color:var(--book);font-size:12.5px;border-radius:12px;padding:8px 11px;margin:10px 14px 0;line-height:1.55}
+
+/* ---------- HUD ---------- */
+.hud{
+  position:sticky;top:0;z-index:20;background:var(--bg);
+  padding:calc(8px + var(--sat)) 12px 6px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:8px;
+}
+.hearts{display:flex;gap:3px;flex:0 0 auto}
+.heart{width:23px;height:23px;fill:#e11d48;transition:fill .2s}
+@media (prefers-color-scheme: dark){.heart{fill:#fb7185}}
+.heart.dead{fill:var(--line)}
+.heart.breaking{animation:hbreak .5s ease}
+@keyframes hbreak{0%{transform:scale(1)}25%{transform:scale(1.45) rotate(-14deg)}55%{transform:scale(.75) rotate(12deg)}100%{transform:scale(1) rotate(0)}}
+.hudmid{display:flex;align-items:center;gap:8px;flex:1 1 auto;justify-content:center;min-width:0}
+.hnum{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.hnum b{font-size:16px;font-weight:900;font-variant-numeric:tabular-nums}
+.hnum span{font-size:10px;color:var(--muted)}
+.streak{
+  display:flex;align-items:center;gap:3px;background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:2px 9px;font-size:13px;font-weight:800;color:var(--muted);
+  transition:transform .15s ease,color .15s ease,border-color .15s ease;
+}
+.streak.hot{color:var(--bad);border-color:var(--bad-line);background:var(--bad-bg)}
+.streak.bump{transform:scale(1.18)}
+.streak .mult{font-size:11px;opacity:.85}
+.streak .flame{width:14px;height:14px;fill:currentColor;flex:0 0 auto}
+.xbtn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--muted);display:grid;place-items:center;font-size:16px;flex:0 0 auto;padding:0}
+.qbar{height:6px;background:var(--track);position:sticky;top:0;z-index:19}
+.qbar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .3s ease}
+
+/* ---------- question ---------- */
+.playmain{padding:12px 14px 40px}
+.qmeta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin:0 2px 9px}
+.qmeta b{color:var(--ink)}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.qcard.book{border-color:var(--book-line);border-inline-start:5px solid var(--book)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.badge{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--bg)}
+.badge.num{color:var(--ink);background:var(--accent-soft,#efe9fd);border-color:transparent}
+@media (prefers-color-scheme: dark){.badge.num{background:#241d3d}}
+.badge.booktag{background:var(--book-bg);border-color:var(--book-line);color:var(--book)}
+.qid{margin-inline-start:auto;font-size:11px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;direction:ltr}
+.sec{font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.5}
+.qtext{font-size:20px;line-height:1.6;font-weight:700;margin-bottom:14px}
+.opts{display:grid;gap:9px}
+.opts.tf{grid-template-columns:1fr 1fr}
+.opt{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:start;
+  background:var(--bg);border:1.5px solid var(--line);border-radius:14px;
+  padding:12px;min-height:58px;font-size:17.5px;line-height:1.45;color:var(--ink);cursor:pointer;
+  transition:transform .1s ease,border-color .15s ease,background .15s ease;
+}
+.opt:active{transform:scale(.985)}
+.opt .letter{flex:0 0 30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:15px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.opt .otext{flex:1 1 auto}
+.opt.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--bg))}
+.opt.tfopt{justify-content:center;font-weight:800;font-size:19px;min-height:62px}
+.opt.right{border-color:var(--ok);background:var(--ok-bg);color:var(--ok);animation:pop .38s ease}
+.opt.right .letter{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.opt.wrong .letter{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.dim{opacity:.5}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.045)}70%{transform:scale(.99)}100%{transform:scale(1)}}
+.qcard.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+.floatpts{
+  position:fixed;z-index:75;font-weight:900;font-size:19px;color:var(--ok);
+  pointer-events:none;animation:rise .95s ease-out forwards;text-shadow:0 0 8px var(--card),0 0 8px var(--card);
+}
+@keyframes rise{0%{opacity:0;transform:translateY(6px) scale(.8)}20%{opacity:1;transform:translateY(0) scale(1.08)}100%{opacity:0;transform:translateY(-20px) scale(1)}}
+.hnum b.bump{animation:sbump .32s ease}
+@keyframes sbump{0%{transform:scale(1)}40%{transform:scale(1.18);color:var(--ok)}100%{transform:scale(1)}}
+.combotag{
+  position:absolute;top:10px;inset-inline-end:12px;z-index:5;font-size:13px;font-weight:900;color:var(--bad);
+  opacity:0;animation:combo .9s ease-out forwards;
+}
+@keyframes combo{0%{opacity:0;transform:scale(.6)}30%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1)}}
+
+/* ---------- end / review ---------- */
+.endwrap{padding:22px 16px calc(24px + var(--sab));text-align:center;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
+.endwrap .mascot{margin:0 auto}
+.endmascot{width:74px;height:74px;margin:0 auto 6px}
+.starfly{display:flex;justify-content:center;gap:10px;margin:6px 0 4px;min-height:58px;align-items:center}
+.bigstar{font-size:46px;line-height:1;color:var(--line);display:inline-block}
+.bigstar.on{color:var(--gold);animation:starIn .55s cubic-bezier(.2,1.4,.4,1) both}
+.bigstar.on:nth-child(2){animation-delay:.16s}
+.bigstar.on:nth-child(3){animation-delay:.32s}
+@keyframes starIn{0%{opacity:0;transform:translateY(28px) scale(.2) rotate(-45deg)}65%{opacity:1;transform:translateY(-8px) scale(1.3) rotate(9deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+.bigscore{font-size:52px;font-weight:900;line-height:1.05;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.endlbl{font-size:13px;color:var(--muted);margin-top:2px}
+.endtitle{font-size:22px;font-weight:900;margin-top:12px;line-height:1.35}
+.endsub{font-size:14px;color:var(--muted);margin-top:5px;line-height:1.6}
+.endstats{display:flex;justify-content:center;gap:16px;margin-top:14px;flex-wrap:wrap}
+.endstats div{font-size:12.5px;color:var(--muted)}
+.endstats b{display:block;font-size:17px;color:var(--ink);font-weight:900}
+.endbtns{margin-top:22px;display:grid;gap:10px}
+.btn{border:0;border-radius:16px;min-height:56px;font-size:18px;font-weight:900;padding:0 18px;width:100%;cursor:pointer;transition:transform .1s ease}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 8px 20px var(--glow)}
+.btn.primary.good{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:700;font-size:16px;min-height:50px}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.revhead{display:flex;align-items:center;gap:10px;padding:calc(10px + var(--sat)) 14px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:10}
+.revhead h2{font-size:17px;font-weight:800;flex:1 1 auto}
+.revhead .mini{font-size:12.5px;color:var(--muted)}
+.revlist{padding:12px 14px calc(30px + var(--sab))}
+.secthead{margin:14px 2px 8px;font-size:12.5px;color:var(--muted);font-weight:700}
+.corr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:11px;border-inline-start:4px solid var(--line);box-shadow:var(--shadow)}
+.corr.ok{border-inline-start-color:var(--ok)}
+.corr.bad{border-inline-start-color:var(--bad);border-color:var(--bad-line)}
+.corr .mark{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px;flex:0 0 auto}
+.corr.ok .mark{background:var(--ok-bg);color:var(--ok)}
+.corr.bad .mark{background:var(--bad-bg);color:var(--bad)}
+.corr .qtext{font-size:17px;font-weight:600;margin-bottom:8px}
+.ansline{display:flex;gap:8px;font-size:15.5px;margin-top:4px;align-items:baseline}
+.ansline .lab{flex:0 0 auto;font-size:12px;color:var(--muted);min-width:58px}
+.ansline .val{font-weight:700}
+.corr.bad .ansline.mine .val{color:var(--bad)}
+.corr.ok .ansline.mine .val{color:var(--ok)}
+.ansline.good .val{color:var(--ok);font-weight:800}
+.expl{margin-top:9px;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:9px 11px}
+.explab{font-size:11.5px;color:var(--muted);font-weight:800;margin-bottom:2px}
+.exptext{font-size:15px;line-height:1.7}
+
+/* ---------- sheet / toast / fx ---------- */
+.scrim{position:fixed;inset:0;background:rgba(8,10,16,.5);z-index:70;display:flex;align-items:flex-end;justify-content:center;animation:fade .18s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{
+  width:100%;max-width:520px;background:var(--card);border-radius:22px 22px 0 0;
+  padding:18px 18px calc(18px + var(--sab));box-shadow:0 -8px 30px rgba(0,0,0,.25);
+  animation:slideup .22s cubic-bezier(.2,.9,.3,1);
+}
+@keyframes slideup{from{transform:translateY(40px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.sheet h3{font-size:19px;font-weight:900;text-align:center}
+.sheet .shstars{display:flex;justify-content:center;gap:6px;margin:6px 0 2px;font-size:26px;color:var(--line)}
+.sheet .shstars .on{color:var(--gold)}
+.sheet .shinfo{text-align:center;font-size:13.5px;color:var(--muted);margin-bottom:14px}
+.sheet .btns{display:grid;gap:9px}
+.toast{
+  position:fixed;bottom:calc(24px + var(--sab));inset-inline:0;margin:auto;width:max-content;max-width:86%;
+  background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;z-index:90;text-align:center;
+  animation:fade .15s ease;
+}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:80}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+
+/* ---------- statistics additions ---------- */
+.badge.src{background:transparent;border-style:dashed;color:var(--muted);font-weight:600}
+.node .ntitle{
+  width:112px;margin-top:1px;font-size:11px;line-height:1.22;font-weight:700;
+  color:var(--muted);text-align:center;
+}
+.node.cur .ntitle{color:var(--ink)}
+.node.locked .ntitle{opacity:.6}
+.numwrap{
+  display:flex;align-items:center;gap:8px;background:var(--bg);
+  border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;
+}
+.numwrap.right{border-color:var(--ok);background:var(--ok-bg)}
+.numwrap.wrong{border-color:var(--bad);background:var(--bad-bg);animation:shake .42s cubic-bezier(.36,.07,.19,.97)}
+.numfield{
+  flex:1 1 auto;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);
+  font:inherit;font-size:23px;font-weight:800;text-align:center;letter-spacing:.5px;
+}
+.numfield::placeholder{font-size:15px;font-weight:600;color:var(--muted);letter-spacing:0}
+.numfield:disabled{opacity:.9}
+.numunit{flex:0 0 auto;font-size:14px;font-weight:700;color:var(--muted)}
+.numsend{margin-top:10px;width:100%}
+.numsend:disabled{opacity:.6}
+.steps{margin-top:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.steps .steprow{display:flex;gap:8px;align-items:flex-start;margin:3px 0}
+.steps .stepnum{flex:0 0 20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:11.5px;font-weight:800;display:grid;place-items:center;margin-top:3px}
+.steps .steptext{flex:1 1 auto;font-size:14.5px;line-height:1.65}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<canvas id="fx"></canvas>
+<script>
+const DATA = {"levels":[{"n":"مقدمة في الإحصاء","s":"مقدمة"},{"n":"أنواع البيانات والمتغيرات","s":"أنواع البيانات"},{"n":"مصادر البيانات والعينة","s":"المصادر والعينة"},{"n":"الجداول التكرارية ١: الفئات والمراكز","s":"الجداول ١"},{"n":"الجداول التكرارية ٢: النسبي والمتجمع والزوايا","s":"الجداول ٢"},{"n":"المدرج التكراري والمضلع","s":"المدرج والمضلع"},{"n":"الدائرة والأعمدة والساق والورقة","s":"الدائرة والساق"},{"n":"الوسط الحسابي ١: البيانات المفردة","s":"الوسط ١"},{"n":"الوسط الحسابي ٢: المبوبة والمشتركة والمرجحة","s":"الوسط ٢"},{"n":"خصائص الوسط الحسابي","s":"خصائص الوسط"},{"n":"الوسيط","s":"الوسيط"},{"n":"المنوال","s":"المنوال"},{"n":"الوسط الهندسي والوسط التوافقي","s":"هندسي وتوافقي"},{"n":"مقارنة المتوسطات واختيار المقياس","s":"اختيار المقياس"},{"n":"المدى والانحراف المتوسط","s":"المدى وMD"},{"n":"التباين والانحراف المعياري","s":"التباين"},{"n":"معامل الاختلاف","s":"معامل الاختلاف"},{"n":"الدرجة المعيارية","s":"الدرجة المعيارية"},{"n":"الالتواء وتماثل المنحنى","s":"الالتواء"},{"n":"الارتباط","s":"الارتباط"},{"n":"الانحدار والتنبؤ","s":"الانحدار"},{"n":"السلاسل الزمنية وخط الاتجاه","s":"السلاسل الزمنية"},{"n":"الأرقام القياسية","s":"الأرقام القياسية"},{"n":"الاحتمالات","s":"الاحتمالات"}],"sections":["مقدمة في الإحصاء","أنواع البيانات والمتغيرات","مصادر البيانات والعينة","الجداول التكرارية ١: الفئات والمراكز","الجداول التكرارية ٢: النسبي والمتجمع والزوايا","المدرج التكراري والمضلع","الدائرة والأعمدة والساق والورقة","الوسط الحسابي ١: البيانات المفردة","الوسط الحسابي ٢: المبوبة والمشتركة والمرجحة","خصائص الوسط الحسابي","الوسيط","المنوال","الوسط الهندسي والوسط التوافقي","مقارنة المتوسطات واختيار المقياس","المدى والانحراف المتوسط","التباين والانحراف المعياري","معامل الاختلاف","الدرجة المعيارية","الالتواء وتماثل المنحنى","الارتباط","الانحدار والتنبؤ","السلاسل الزمنية وخط الاتجاه","الأرقام القياسية","الاحتمالات"],"items":[{"id":"L01-01","num":1,"lv":0,"sec":0,"type":"mcq","q":"علم الإحصاء هو العلم الذي يهتم بـ:","opts":["جمع البيانات وتنظيمها وتحليلها للوصول إلى قرار","حساب الأرقام وجمعها فقط","رسم الأشكال البيانية فقط","تخزين البيانات في الحاسوب"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"ده تعريف المذكرة نفسه: العلم الذي يهتم بجمع وترتيب وتلخيص وعرض البيانات وإجراء عمليات التحليل الرياضي للوصول إلى قرار سليم.","steps":[],"src":"المذكرة","tag":null},{"id":"L01-02","num":2,"lv":0,"sec":0,"type":"tf","q":"الإحصاء الاستدلالي يهتم بوصف الظاهرة وجمع بياناتها وعرضها دون الوصول إلى نتائج أو تعميم.","opts":null,"correct":null,"ans":"خطأ","n":null,"tol":null,"unit":"","exp":"الوصف ده هو الإحصاء الوصفي. الاستدلالي هو الجزء اللي بيعمم نتائج العينة على المجتمع ويستخدم الاحتمالات في استخلاص النتائج وإفادة القرارات.","steps":[],"src":"المذكرة","tag":null},{"id":"L01-03","num":3,"lv":0,"sec":0,"type":"mcq","q":"ترتيب مراحل البحث الإحصائي الصحيح هو:","opts":["جمع البيانات ← تنظيم وعرض البيانات ← تحليل البيانات ← استقراء النتائج واتخاذ القرار","تحليل البيانات ← جمع البيانات ← العرض ← القرار","عرض البيانات ← جمع البيانات ← التحليل ← القرار","جمع البيانات ← اتخاذ القرار ← التحليل ← العرض"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"المذكرة ترسم المراحل بالترتيب: الهدف، جمع البيانات، تنظيم وعرض، تحليل، استقراء النتائج واتخاذ القرار. وكل مرحلة بتعتمد على اللي قبلها.","steps":[],"src":"المذكرة","tag":null},{"id":"L01-04","num":4,"lv":0,"sec":0,"type":"mcq","q":"هي عملية وضع البيانات الخاصة بظاهرة معينة في جداول منظمة وعرضها بطريقة مناسبة:","opts":["جمع البيانات","تنظيم وعرض البيانات","تحليل البيانات","استقراء النتائج واتخاذ القرارات"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"وضع البيانات في جداول وعرضها بيانيًا هو التنظيم والعرض، وهي المرحلة اللي بعد الجمع مباشرة.","steps":[],"src":"امتحان 2020/2021 — س1","tag":null},{"id":"L01-05","num":5,"lv":0,"sec":0,"type":"mcq","q":"هي عملية إيجاد قيم لمقاييس تتحدد قيمها من البيانات الخاصة بظاهرة معينة وتعطي بعض الدلالات عنها:","opts":["جمع البيانات","تنظيم وعرض البيانات","تحليل البيانات","استقراء النتائج واتخاذ القرارات"],"correct":2,"ans":null,"n":null,"tol":null,"unit":"","exp":"المقاييس (المتوسطات والتشتت) هي أدوات التحليل، فالمطلوب هو مرحلة تحليل البيانات.","steps":[],"src":"امتحان 2020/2021 — س1","tag":null},{"id":"L01-06","num":6,"lv":0,"sec":0,"type":"tf","q":"أسلوب العينة هو أحد أساليب جمع البيانات.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"المختصر بيذكر العينة كأسلوب من أساليب جمع البيانات، ومعاها الحصر الشامل والاستبيان والمقابلة والملاحظة.","steps":[],"src":"المختصر — س1","tag":null},{"id":"L01-07","num":7,"lv":0,"sec":0,"type":"mcq","q":"مصادر جمع البيانات هي:","opts":["مصادر تاريخية","مصادر ميدانية","أ + ب","لا شيء مما ذكر"],"correct":2,"ans":null,"n":null,"tol":null,"unit":"","exp":"المصادر نوعان: تاريخية (منشورة أو مسجلة من قبل) وميدانية (بيانات تُجمع من الميدان). فالاختيار الصحيح هو «أ + ب».","steps":[],"src":"المختصر — س9","tag":null},{"id":"L01-08","num":8,"lv":0,"sec":0,"type":"tf","q":"من أهم أهداف الإحصاء وصف الظواهر وتحليل بياناتها للمساعدة في اتخاذ القرار.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"المذكرة بتعدد أهميته: وصف الظواهر، وصف المعطيات، تحليل الاقتصاد والتطور، والمساعدة في اتخاذ القرار السليم.","steps":[],"src":"المذكرة","tag":null},{"id":"L01-09","num":9,"lv":0,"sec":0,"type":"mcq","q":"………… هي المرحلة التي تسبق تحليل البيانات مباشرة في البحث الإحصائي.","opts":["جمع البيانات","تنظيم وعرض البيانات","استقراء النتائج","اتخاذ القرار"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"الترتيب: جمع ← تنظيم وعرض ← تحليل. فاللي قبل التحليل مباشرة هو التنظيم والعرض.","steps":[],"src":"المذكرة","tag":"أكمل الفراغ"},{"id":"L01-10","num":10,"lv":0,"sec":0,"type":"mcq","q":"الفرق الأساسي بين الإحصاء الوصفي والاستدلالي أن الاستدلالي:","opts":["يصف البيانات ويعرضها فقط","يعمم نتائج العينة على المجتمع ويستخدم الاحتمالات","يجمع البيانات من الميدان فقط","يرسم البيانات بيانيًا"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"الوصفي بيقف عند وصف الظاهرة وعرضها، والاستدلالي بيكمل: يستخدم بيانات العينة والاحتمالات لاستخلاص نتائج عن المجتمع كله.","steps":[],"src":"المذكرة","tag":null},{"id":"L02-01","num":1,"lv":1,"sec":1,"type":"mcq","q":"أطوال عينة من الموظفين تمثل متغيرًا:","opts":["وصفيًا اسميًا","وصفيًا ترتيبيًا","كميًا متصلًا","كميًا منقطعًا"],"correct":2,"ans":null,"n":null,"tol":null,"unit":"","exp":"الطول كمية بتاخد أي قيمة في مدى، مش أعداد صحيحة معدودة، فهو كمي متصل.","steps":[],"src":"المختصر — س7","tag":null},{"id":"L02-02","num":2,"lv":1,"sec":1,"type":"mcq","q":"عدد الكليات في الجامعات السعودية المختلفة يمثل متغيرًا:","opts":["وصفيًا اسميًا","وصفيًا ترتيبيًا","كميًا متصلًا","كميًا منقطعًا"],"correct":3,"ans":null,"n":null,"tol":null,"unit":"","exp":"عدد الكليات رقم صحيح بنعدّه (1، 2، 3…) ومفيش بينه كسور، فهو كمي منقطع.","steps":[],"src":"المختصر — س9","tag":null},{"id":"L02-03","num":3,"lv":1,"sec":1,"type":"mcq","q":"المسافات المختلفة التي يقطعها الطلاب حتى الوصول للجامعة تمثل متغيرًا:","opts":["كميًا متصلًا","كميًا منقطعًا","وصفيًا اسميًا","وصفيًا ترتيبيًا"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"المسافة كمية بتاخد أي قيمة كسرية (2.7 كم مثلًا) في مدى متصل، فهي كمي متصل.","steps":[],"src":"المختصر — س5 (الورقة الثانية)","tag":null},{"id":"L02-04","num":4,"lv":1,"sec":1,"type":"mcq","q":"ألوان السيارات المختلفة في أحد المعارض الكبرى تمثل متغيرًا:","opts":["كميًا متصلًا","كميًا منقطعًا","وصفيًا اسميًا","وصفيًا ترتيبيًا"],"correct":2,"ans":null,"n":null,"tol":null,"unit":"","exp":"اللون وصف مش رقم، ومفيش ترتيب بين الألوان، فهو وصفي اسمي (Nominal).","steps":[],"src":"المختصر — س7 (الورقة الثانية)","tag":null},{"id":"L02-05","num":5,"lv":1,"sec":1,"type":"mcq","q":"ترتيب الطالب في الصف الأول والثاني والثالث يمثل مقياسًا:","opts":["اسميًا","ترتيبيًا","فئويًا","نسبيًا"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"فيه ترتيب (أول ← ثاني ← ثالث) لكن المسافة بين المراتب مش متساوية، فهو ترتيبي (Ordinal).","steps":[],"src":"المذكرة","tag":null},{"id":"L02-06","num":6,"lv":1,"sec":1,"type":"tf","q":"البيانات الكمية تنقسم إلى منقطعة (متقطعة) ومتصلة.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"المذكرة تقسم البيانات الكمية لنوعين: منقطعة (أعداد صحيحة معدودة زي عدد الأطفال) ومتصلة (بتاخد أي قيمة في مدى زي الطول والوزن).","steps":[],"src":"المذكرة","tag":null},{"id":"L02-07","num":7,"lv":1,"sec":1,"type":"mcq","q":"درجة حرارة 40° مئوية تمثل بيانات:","opts":["اسمية","ترتيبية","فئوية (Interval)","نسبية (Ratio)"],"correct":2,"ans":null,"n":null,"tol":null,"unit":"","exp":"درجة الحرارة فيها ترتيب ومسافات متساوية لكن مفيش صفر حقيقي (الصفر مش معناه انعدام الحرارة)، فهي بيانات فئوية Interval.","steps":[],"src":"المذكرة","tag":null},{"id":"L02-08","num":8,"lv":1,"sec":1,"type":"tf","q":"البيانات النسبية (Ratio) هي بيانات كمية بها صفر حقيقي، مثل الإنتاج لما يساوي صفر.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"المذكرة: البيانات النسبية كمية فيها صفر حقيقي، يعني الصفر معناه انعدام الظاهرة، زي الإنتاج = 0 أو الوزن = 0.","steps":[],"src":"المذكرة","tag":null},{"id":"L02-09","num":9,"lv":1,"sec":1,"type":"mcq","q":"عدد الأطفال في الأسرة الواحدة متغير كمي …………","opts":["منقطع","متصل","اسمي","ترتيبي"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"عدد الأطفال رقم صحيح معدود، مفيش 2.5 طفل، فهو كمي منقطع.","steps":[],"src":"المذكرة","tag":"أكمل الفراغ"},{"id":"L02-10","num":10,"lv":1,"sec":1,"type":"mcq","q":"أي مما يلي متغير وصفي ترتيبي؟","opts":["الديانة","تقدير الطالب (ممتاز / جيد / ضعيف)","الوزن","الطول"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"التقدير وصف لكن فيه ترتيب من الأعلى للأدنى، فهو ترتيبي. الديانة اسمية، والوزن والطول كميان متصلان.","steps":[],"src":"المذكرة","tag":null},{"id":"L03-01","num":1,"lv":2,"sec":2,"type":"tf","q":"المصادر الأولية للبيانات هي البيانات التي يجمعها الباحث بنفسه.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"المذكرة: المصادر الأولية هي اللي بيجمعها الباحث بنفسه من الميدان (استبيان، مقابلة، ملاحظة)، والثانوية هي بيانات منشورة أو مسجلة من قبل.","steps":[],"src":"المذكرة","tag":null},{"id":"L03-02","num":2,"lv":2,"sec":2,"type":"mcq","q":"من عيوب المصادر الثانوية للبيانات:","opts":["توفير الوقت والجهد","انخفاض التكلفة","عدم التأكد من دقة البيانات وعدم ملاءمتها أحيانًا","سهولة الحصول عليها"],"correct":2,"ans":null,"n":null,"tol":null,"unit":"","exp":"المذكرة تذكر عيوبها: عدم التأكد من دقة البيانات، وعدم ملاءمتها لدرجة البحث. أما توفير الوقت والجهد والتكلفة فهي مزاياها.","steps":[],"src":"المذكرة","tag":null},{"id":"L03-03","num":3,"lv":2,"sec":2,"type":"mcq","q":"من مزايا المصادر الأولية للبيانات:","opts":["توفير الوقت والجهد","ملاءمتها لموضوع البحث ودقة بياناتها","انخفاض التكلفة","سهولة الحصول عليها"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"المصادر الأولية بتتجمع لغرض البحث نفسه، فبتكون ملائمة ودقيقة، لكن عيبها إنها بتكلف وقتًا وجهدًا وتكلفة.","steps":[],"src":"المذكرة","tag":null},{"id":"L03-04","num":4,"lv":2,"sec":2,"type":"mcq","q":"إذا أردنا دراسة درجات 3000 طالب في كلية وأخذنا 100 طالب فقط، فإن الـ100 طالب يمثلون:","opts":["حصرًا شاملًا","عينة","المجتمع","خطأً في المعاينة"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"الـ3000 هو المجتمع، والـ100 جزء منه اتحسب للاستدلال، فهو عينة.","steps":[],"src":"المذكرة","tag":null},{"id":"L03-05","num":5,"lv":2,"sec":2,"type":"tf","q":"العينة العشوائية البسيطة تعطي كل فرد في المجتمع فرصة متساوية للاختيار.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"ده تعريف العشوائية البسيطة: كل مفردة في المجتمع لها نفس احتمال الاختيار، والاختيار مستقل من مفردة للتانية.","steps":[],"src":"المذكرة","tag":null},{"id":"L03-06","num":6,"lv":2,"sec":2,"type":"mcq","q":"أسلوب المعاينة الذي يقسم المجتمع إلى طبقات (مثل الشعب الدراسية) ثم يسحب من كل طبقة يسمى:","opts":["العينة العشوائية البسيطة","العينة المنتظمة","العينة الطبقية","الحصر الشامل"],"correct":2,"ans":null,"n":null,"tol":null,"unit":"","exp":"تقسيم المجتمع لطبقات متجانسة داخليًا ومختلفة بينها، ثم السحب من كل طبقة، هو العينة الطبقية.","steps":[],"src":"المذكرة","tag":null},{"id":"L03-07","num":7,"lv":2,"sec":2,"type":"tf","q":"الحصر الشامل أدق من العينة لكنه أكثر تكلفة ووقتًا.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"الحصر الشامل بيغطي كل المجتمع فبيقلل خطأ المعاينة، لكنه مكلف وبياخد وقتًا، وده سبب استخدام العينة في كثير من الدراسات.","steps":[],"src":"المذكرة","tag":null},{"id":"L03-08","num":8,"lv":2,"sec":2,"type":"mcq","q":"عند سحب كل خامس اسم من قائمة مرتبة نستخدم:","opts":["العينة الطبقية","العينة المنتظمة","العينة العشوائية البسيطة","العينة القصدية"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"السحب بمسافة ثابتة (كل خامس اسم) هو العينة المنتظمة (Systematic).","steps":[],"src":"المذكرة","tag":null},{"id":"L03-09","num":9,"lv":2,"sec":2,"type":"mcq","q":"………… هي جزء من المجتمع يُختار لدراسته ثم يُستدل بنتائجه على المجتمع كله.","opts":["العينة","المفردة","التكرار","الفئة"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"ده تعريف العينة: جزء من المجتمع يُدرس ويُعمم منه على المجتمع.","steps":[],"src":"المذكرة","tag":"أكمل الفراغ"},{"id":"L03-10","num":10,"lv":2,"sec":2,"type":"mcq","q":"من أسباب استخدام العينة بدل الحصر الشامل:","opts":["زيادة التكلفة","توفير الوقت والجهد وإمكانية دراسة مجتمعات كبيرة","إلغاء الأخطاء تمامًا","الحاجة لعدد أكبر من الباحثين"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"العينة بتوفر الوقت والجهد والتكلفة، وبتخلّي دراسة المجتمعات الكبيرة ممكنة، لكنها مش بتلغي الأخطاء تمامًا (فيها خطأ معاينة).","steps":[],"src":"المذكرة","tag":null},{"id":"L04-01","num":1,"lv":3,"sec":3,"type":"num","q":"مركز الفئة 20-30 يساوي:","opts":null,"correct":null,"ans":null,"n":25,"tol":0.01,"unit":"","exp":"مركز الفئة = (الحد الأدنى + الحد الأعلى) ÷ 2.","steps":["مركز الفئة = (20 + 30) ÷ 2","50 ÷ 2 = 25"],"src":"المختصر — قانون مركز الفئة","tag":"مسألة — اكتب الإجابة"},{"id":"L04-02","num":2,"lv":3,"sec":3,"type":"num","q":"إذا كانت مراكز فئات متتالية 15، 25، 35 فطول الفئة يساوي:","opts":null,"correct":null,"ans":null,"n":10,"tol":0.01,"unit":"","exp":"في التوزيع المنتظم، طول الفئة = الفرق بين مركزي أي فئتين متتاليتين.","steps":["طول الفئة = 25 − 15 = 10","أو = 35 − 25 = 10"],"src":"امتحان 2013/2014 — س1 (أكمل)","tag":"مسألة — اكتب الإجابة"},{"id":"L04-03","num":3,"lv":3,"sec":3,"type":"mcq","q":"في الفئة 40-50، الحد الأدنى والحد الأعلى هما:","opts":["40 و 50","45 و 55","35 و 40","50 و 40"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"الحد الأدنى هو الرقم الأول (40) والحد الأعلى هو الثاني (50). أما 45 فهو مركز الفئة.","steps":[],"src":"المذكرة","tag":null},{"id":"L04-04","num":4,"lv":3,"sec":3,"type":"mcq","q":"الحدود الحقيقية (الفعلية) للفئة 20-30 هي:","opts":["20 - 30","19.5 - 29.5","20.5 - 30.5","19 - 31"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"بنطرح ونضيف نصف وحدة التقريب (0.5) فتصبح الحدود الحقيقية 19.5 - 29.5، وطول الفئة الحقيقي 10.","steps":[],"src":"المذكرة","tag":null},{"id":"L04-05","num":5,"lv":3,"sec":3,"type":"num","q":"البيانات: 12، 15، 18، 22، 25، 27، 31، 33، 35، 38، 41، 44. بفئات 10-20، 20-30، 30-40، 40-50، ما تكرار الفئة 30-40؟","opts":null,"correct":null,"ans":null,"n":4,"tol":0,"unit":"قيمة","exp":"الفئة 30-40 بتشمل القيم من 30 لأقل من 40: 31، 33، 35، 38.","steps":["القيم في 30-40: 31، 33، 35، 38","التكرار = 4"],"src":"المذكرة — تدريب","tag":"مسألة — اكتب الإجابة"},{"id":"L04-06","num":6,"lv":3,"sec":3,"type":"num","q":"بنفس البيانات السابقة (12 قيمة)، مجموع التكرارات في الجدول التكراري يساوي:","opts":null,"correct":null,"ans":null,"n":12,"tol":0,"unit":"قيمة","exp":"مجموع التكرارات لازم يساوي عدد المفردات كلها، وهنا 12 قيمة.","steps":["عدد القيم = 12","مجموع التكرارات = 12"],"src":"المذكرة — تدريب","tag":"مسألة — اكتب الإجابة"},{"id":"L04-07","num":7,"lv":3,"sec":3,"type":"mcq","q":"مجموعة درجات مداها 44 ونريد تجميعها في 7 فئات. طول الفئة المناسب هو:","opts":["4","6","7","10"],"correct":2,"ans":null,"n":null,"tol":null,"unit":"","exp":"طول الفئة = المدى ÷ عدد الفئات = 44 ÷ 7 ≈ 6.3، وبنقرّب لأعلى فيبقى 7 درجات.","steps":["طول الفئة = 44 ÷ 7 = 6.3","نقرّب لأعلى ← 7"],"src":"امتحان 2020/2021 — س5","tag":null},{"id":"L04-08","num":8,"lv":3,"sec":3,"type":"mcq","q":"في أي جدول تكراري، مجموع التكرارات النسبية يساوي:","opts":["1 أو 100%","عدد الفئات","المدى","طول الفئة"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"التكرار النسبي = التكرار ÷ مجموع التكرارات، فمجموعهم لازم يساوي الواحد الصحيح أو 100%.","steps":[],"src":"المذكرة","tag":null},{"id":"L04-09","num":9,"lv":3,"sec":3,"type":"tf","q":"الفئة المفتوحة (مثل «أقل من 10») لها مركز فئة يمكن حسابه.","opts":null,"correct":null,"ans":"خطأ","n":null,"tol":null,"unit":"","exp":"الفئة المفتوحة مالهاش حد أدنى أو أعلى، فمالهاش مركز، وعشان كده بيصعب حساب الوسط والانحراف المعياري في الجداول المفتوحة.","steps":[],"src":"امتحان 2013/2014 — س1 (أكمل)","tag":null},{"id":"L04-10","num":10,"lv":3,"sec":3,"type":"num","q":"في جدول أعمار بفئات 15-19، 20-24، … مركز الفئة الأولى يساوي:","opts":null,"correct":null,"ans":null,"n":17,"tol":0.01,"unit":"","exp":"مركز الفئة = (15 + 19) ÷ 2.","steps":["مركز الفئة = (15 + 19) ÷ 2","34 ÷ 2 = 17"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L05-01","num":1,"lv":4,"sec":4,"type":"mcq","q":"التكرار النسبي لأي قيمة في مجموعة من القيم هو:","opts":["خارج قسمة القيمة على مجموع القيم","خارج قسمة تكرار القيمة على مجموع التكرارات","خارج قسمة مجموع التكرارات على تكرار القيمة","خارج قسمة القيمة على تكرار القيمة"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"التكرار النسبي = f ÷ Σf، وبالضرب في 100 يبقى نسبة مئوية.","steps":[],"src":"امتحان 2020/2021 — س1","tag":null},{"id":"L05-02","num":2,"lv":4,"sec":4,"type":"mcq","q":"الزاوية المركزية لأي قيمة في طريقة الدائرة هي:","opts":["(القيمة ÷ مجموع القيم) × 360","تكرار القيمة × 360","تكرار القيمة − 360","التكرار النسبي للقيمة × 360"],"correct":3,"ans":null,"n":null,"tol":null,"unit":"","exp":"الزاوية = (f ÷ Σf) × 360، والتكرار النسبي هو f ÷ Σf، فالزاوية = التكرار النسبي × 360.","steps":[],"src":"امتحان 2020/2021 — س1","tag":null},{"id":"L05-03","num":3,"lv":4,"sec":4,"type":"num","q":"قيمة تكرارها 6 ومجموع التكرارات 30. التكرار النسبي لها بالنسبة المئوية =","opts":null,"correct":null,"ans":null,"n":20,"tol":0.01,"unit":"%","exp":"التكرار النسبي = (6 ÷ 30) × 100.","steps":["f ÷ Σf = 6 ÷ 30 = 0.2","× 100 = 20%"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L05-04","num":4,"lv":4,"sec":4,"type":"num","q":"إذا كان التكرار النسبي لإحدى القيم 0.15 وتكرار تلك القيمة 30، فإن مجموع تكرارات جميع القيم =","opts":null,"correct":null,"ans":null,"n":200,"tol":0.5,"unit":"","exp":"من القانون: التكرار النسبي = f ÷ Σf، إذن Σf = f ÷ التكرار النسبي.","steps":["Σf = 30 ÷ 0.15","200"],"src":"امتحان 2020/2021 — س1","tag":"مسألة — اكتب الإجابة"},{"id":"L05-05","num":5,"lv":4,"sec":4,"type":"num","q":"إذا مثلت إحدى القيم بقطاع دائري زاويته 30° وكان تكرارها 6، فإن مجموع التكرارات =","opts":null,"correct":null,"ans":null,"n":72,"tol":0.5,"unit":"","exp":"الزاوية = (f ÷ Σf) × 360، إذن Σf = (f × 360) ÷ الزاوية.","steps":["Σf = (6 × 360) ÷ 30","2160 ÷ 30 = 72"],"src":"امتحان 2020/2021 — س1","tag":"مسألة — اكتب الإجابة"},{"id":"L05-06","num":6,"lv":4,"sec":4,"type":"num","q":"إذا مثلت إحدى القيم بقطاع دائري زاويته 45°، فإن تكرارها النسبي =","opts":null,"correct":null,"ans":null,"n":0.125,"tol":0.001,"unit":"","exp":"التكرار النسبي = الزاوية ÷ 360.","steps":["التكرار النسبي = 45 ÷ 360","0.125 = 12.5%"],"src":"امتحان 2020/2021 — س1","tag":"مسألة — اكتب الإجابة"},{"id":"L05-07","num":7,"lv":4,"sec":4,"type":"num","q":"توزيع 50 مزرعة على فئات المساحة، الفئة الأولى تكرارها 3. التكرار النسبي لها بالنسبة المئوية =","opts":null,"correct":null,"ans":null,"n":6,"tol":0.01,"unit":"%","exp":"التكرار النسبي = (3 ÷ 50) × 100.","steps":["3 ÷ 50 = 0.06","× 100 = 6%"],"src":"امتحان 2020/2021 — الورقة الثانية س3","tag":"مسألة — اكتب الإجابة"},{"id":"L05-08","num":8,"lv":4,"sec":4,"type":"num","q":"في نفس التوزيع (50 مزرعة)، الفئة اللي تكرارها 15 زاويتها المركزية في القطاع الدائري =","opts":null,"correct":null,"ans":null,"n":108,"tol":0.5,"unit":"°","exp":"الزاوية = (f ÷ Σf) × 360.","steps":["(15 ÷ 50) × 360","0.3 × 360 = 108°"],"src":"امتحان 2020/2021 — الورقة الثانية س3","tag":"مسألة — اكتب الإجابة"},{"id":"L05-09","num":9,"lv":4,"sec":4,"type":"num","q":"توزيع تكراراته: 3، 8، 12، 15. التكرار المتجمع الصاعد للفئة الثالثة =","opts":null,"correct":null,"ans":null,"n":23,"tol":0,"unit":"","exp":"التكرار المتجمع الصاعد = مجموع تكرارات الفئة وكل الفئات اللي قبلها.","steps":["3 + 8 + 12 = 23"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L05-10","num":10,"lv":4,"sec":4,"type":"mcq","q":"التكرار المتجمع النسبي الصاعد للفئة الأخيرة يساوي دائمًا:","opts":["0","50%","100%","مجموع الفئات"],"correct":2,"ans":null,"n":null,"tol":null,"unit":"","exp":"لأنه بيجمع كل التكرارات النسبية، ومجموعها 100%.","steps":[],"src":"المذكرة","tag":null},{"id":"L06-01","num":1,"lv":5,"sec":5,"type":"mcq","q":"المدرج التكراري (Histogram) عبارة عن:","opts":["مستطيلات متلاصقة، ارتفاع المستطيل = التكرار وقاعدته = طول الفئة","مربعات متباعدة بنفس الارتفاع","خط منكسر يصل بين التكرارات","قطاعات دائرية"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"المدرج التكراري بيستخدم مستطيلات متلاصقة (لأن البيانات متصلة)، ارتفاع العمود = تكرار الفئة، وعرضه = طول الفئة.","steps":[],"src":"امتحان 2020/2021 — س2","tag":null},{"id":"L06-02","num":2,"lv":5,"sec":5,"type":"tf","q":"يختلف المدرج التكراري الصاعد عن الهابط في مراكز الفئات.","opts":null,"correct":null,"ans":"خطأ","n":null,"tol":null,"unit":"","exp":"المراكز هي هي في الاتنين. الاختلاف في اتجاه الرسم فقط: الهابط بيبدأ من أعلى فئة لأسفلها، فبيقل الارتفاع مع النزول.","steps":[],"src":"امتحان 2013/2014 — ورقة الإجابة","tag":null},{"id":"L06-03","num":3,"lv":5,"sec":5,"type":"tf","q":"لغلق المضلع التكراري على محور التكرارات نضع مركز فئة إضافي يمين ويسار المنحنى بتكرار صفر.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"بنضيف مركز فئة قبل الأولى ومركز فئة بعد الأخيرة بتكرار صفر، عشان المضلع يقفل على المحور من الطرفين.","steps":[],"src":"امتحان 2013/2014 — ورقة الإجابة","tag":null},{"id":"L06-04","num":4,"lv":5,"sec":5,"type":"mcq","q":"ينشأ المضلع التكراري من:","opts":["المدرج التكراري","الدائرة","المنحنى المتجمع الصاعد","لا شيء مما ذكر"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"المضلع التكراري بيوصل بين مراكز أعالي أعمدة المدرج التكراري بخطوط مستقيمة.","steps":[],"src":"المختصر — س5","tag":null},{"id":"L06-05","num":5,"lv":5,"sec":5,"type":"mcq","q":"المضلع التكراري النسبي الصاعد تُرسم نقاطه عند:","opts":["مراكز الفئات مع التكرارات المطلقة","الحدود العليا للفئات مع التكرار المتجمع النسبي الصاعد","الحدود الدنيا للفئات","أعلى تكرار فقط"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"المضلع المتجمع (النسبي) الصاعد بيستخدم الحدود العليا للفئات مع التكرار المتجمع النسبي، وبيبدأ من الحد الأدنى للفئة الأولى.","steps":[],"src":"امتحان 2013/2014 — س1.7","tag":null},{"id":"L06-06","num":6,"lv":5,"sec":5,"type":"mcq","q":"المنحنى المتجمع الصاعد (الأوجيف) تُرسم نقاطه عند:","opts":["مراكز الفئات مع التكرارات","الحدود العليا للفئات مع التكرار المتجمع الصاعد","الحدود الدنيا مع التكرار النسبي","الصفر دائمًا"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"الأوجيف بيُبنى على الحدود العليا للفئات والتكرار المتجمع الصاعد، ومنه بنقرأ الوسيط بيانيًا.","steps":[],"src":"امتحان 2020/2021 — س3","tag":null},{"id":"L06-07","num":7,"lv":5,"sec":5,"type":"tf","q":"في المدرج التكراري، ارتفاع العمود يساوي تكرار الفئة.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"ده أساس رسم المدرج: الارتفاع = التكرار، والقاعدة = طول الفئة، ومساحة العمود بتتناسب مع التكرار.","steps":[],"src":"امتحان 2020/2021 — الورقة الثانية س3","tag":null},{"id":"L06-08","num":8,"lv":5,"sec":5,"type":"mcq","q":"المدرج التكراري يُستخدم لبيانات كمية متصلة، أما الأعمدة (Bar chart) فتُستخدم عادة لـ:","opts":["بيانات كمية متصلة","بيانات وصفية أو فئات منفصلة","التكرار المتجمع فقط","السلاسل الزمنية فقط"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"الأعمدة بتُستخدم للبيانات الوصفية أو الفئات المنفصلة، وفيها بتُترك مسافات بين الأعمدة، بخلاف المدرج التكراري المتلاصق.","steps":[],"src":"المذكرة","tag":null},{"id":"L06-09","num":9,"lv":5,"sec":5,"type":"num","q":"فئات 10-20، 20-30، 30-40 بتكرارات 4، 7، 5. ارتفاع أعلى عمود في المدرج التكراري =","opts":null,"correct":null,"ans":null,"n":7,"tol":0,"unit":"","exp":"ارتفاع العمود = التكرار، وأكبر تكرار هو 7.","steps":["أكبر تكرار = 7","ارتفاع أعلى عمود = 7"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L06-10","num":10,"lv":5,"sec":5,"type":"mcq","q":"في المدرج التكراري الهابط لدرجات الطلاب، الفئة الأولى «أقل من 49.5» تكرارها صفر. ماذا يحدث في الرسم؟","opts":["يُرسم لها عمود بارتفاع صفر فلا يظهر","تُحذف الفئة من الجدول","يُرسم لها عمود بارتفاع 1","يبدأ المدرج من الفئة التالية مع إسقاط الفئة"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"طول العمود = التكرار، فالتكرار صفر معناه عمود بارتفاع صفر (مش ظاهر)، لكن الفئة تفضل في الجدول وبتظهر على المحور.","steps":[],"src":"امتحان 2015 — س2.13","tag":null},{"id":"L07-01","num":1,"lv":6,"sec":6,"type":"num","q":"توزيع أوزان 60 فأرًا: الفئة اللي تكرارها 12. زاويتها المركزية في مخطط الدائرة =","opts":null,"correct":null,"ans":null,"n":72,"tol":0.5,"unit":"°","exp":"الزاوية = (التكرار ÷ مجموع التكرارات) × 360.","steps":["(12 ÷ 60) × 360","0.2 × 360 = 72°"],"src":"امتحان 2013/2014 — س1.3","tag":"مسألة — اكتب الإجابة"},{"id":"L07-02","num":2,"lv":6,"sec":6,"type":"num","q":"في نفس التوزيع (60 فأرًا)، الفئة اللي تكرارها 1. زاويتها المركزية =","opts":null,"correct":null,"ans":null,"n":6,"tol":0.5,"unit":"°","exp":"الزاوية = (1 ÷ 60) × 360.","steps":["(1 ÷ 60) × 360","6°"],"src":"امتحان 2013/2014 — س1.3","tag":"مسألة — اكتب الإجابة"},{"id":"L07-03","num":3,"lv":6,"sec":6,"type":"num","q":"توزيع 50 مزرعة على فئات المساحة، الفئة اللي تكرارها 2. زاويتها المركزية =","opts":null,"correct":null,"ans":null,"n":14.4,"tol":0.1,"unit":"°","exp":"الزاوية = (f ÷ Σf) × 360.","steps":["(2 ÷ 50) × 360","0.04 × 360 = 14.4°"],"src":"امتحان 2020/2021 — الورقة الثانية س3","tag":"مسألة — اكتب الإجابة"},{"id":"L07-04","num":4,"lv":6,"sec":6,"type":"mcq","q":"لتوزيع عدد الأطفال في 30 أسرة (0 أطفال: 12 أسرة، 1: 6، 2: 7، 3: 3، 4: 2)، التمثيلان البيانيان الأنسب هما:","opts":["المدرج التكراري والمضلع التكراري","الأعمدة البيانية والمخطط الدائري","المنحنى المتجمع الصاعد والأوجيف","مخطط الساق والورقة فقط"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"البيانات هنا منفصلة (عدد أطفال) مش متصلة، فبنستخدم الأعمدة البيانية والمخطط الدائري، وده اللي عمله حل الامتحان.","steps":[],"src":"امتحان 2015 — س3 (أ)","tag":null},{"id":"L07-05","num":5,"lv":6,"sec":6,"type":"mcq","q":"لعرض نسب أجزاء التوزيع (كل فئة كنسبة من الكل) أنسب شكل هو:","opts":["المدرج التكراري","المخطط الدائري","الأوجيف","خط الاتجاه العام"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"المخطط الدائري بيقسم الدائرة (360°) بنسبة كل فئة من المجموع، فهو أنسب شكل للنسب والأجزاء من كل.","steps":[],"src":"المذكرة","tag":null},{"id":"L07-06","num":6,"lv":6,"sec":6,"type":"tf","q":"مخطط الساق والورقة لا يُفضل استخدامه لأنه لا يتيح ترتيب البيانات تصاعديًا أو تنازليًا.","opts":null,"correct":null,"ans":"خطأ","n":null,"tol":null,"unit":"","exp":"العكس: من مزاياه إنه بيحفظ البيانات الأصلية كاملة وبيتيح ترتيبها تصاعديًا وتنازليًا، فالعبارة مقلوبة.","steps":[],"src":"امتحان 2013/2014 — ورقة الإجابة","tag":null},{"id":"L07-07","num":7,"lv":6,"sec":6,"type":"mcq","q":"من مزايا مخطط الساق والورقة أنه:","opts":["يحفظ البيانات الأصلية ويتيح ترتيبها","يُستخدم للبيانات الوصفية","يعرض التكرار المتجمع الصاعد","يقارن بين دول مختلفة"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"الساق والورقة بيحفظ كل قيمة كما هي (مش بيجمعها في فئات) وبيظهر شكل التوزيع وترتيبه، وده اللي بيميزه عن الجدول التكراري.","steps":[],"src":"المذكرة","tag":null},{"id":"L07-08","num":8,"lv":6,"sec":6,"type":"tf","q":"المخطط الدائري أدق من المدرج التكراري في المقارنة بين تكرارات فئات كثيرة.","opts":null,"correct":null,"ans":"خطأ","n":null,"tol":null,"unit":"","exp":"المخطط الدائري بيوضح النسب بشكل عام، لكن المقارنة الدقيقة بين تكرارات فئات كثيرة أسهل وأدق بالمدرج التكراري أو الأعمدة، لأن الزوايا المتقاربة صعب تمييزها.","steps":[],"src":"المذكرة","tag":null},{"id":"L07-09","num":9,"lv":6,"sec":6,"type":"mcq","q":"لعرض تغيّر ظاهرة مع الزمن (مثل الإنتاج السنوي) نستخدم:","opts":["المخطط الدائري","المدرج التكراري","المخطط الخطي الزمني","مخطط الساق والورقة"],"correct":2,"ans":null,"n":null,"tol":null,"unit":"","exp":"السلاسل الزمنية بتُعرض بالمخطط الخطي، اللي بيعرض الزمن على المحور الأفقي والقيمة على الرأسي.","steps":[],"src":"المذكرة","tag":null},{"id":"L07-10","num":10,"lv":6,"sec":6,"type":"num","q":"في مخطط دائري لتوزيع 40 مفردة، قيمة تكرارها 10. زاويتها المركزية =","opts":null,"correct":null,"ans":null,"n":90,"tol":0.5,"unit":"°","exp":"الزاوية = (10 ÷ 40) × 360.","steps":["(10 ÷ 40) × 360","0.25 × 360 = 90°"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L08-01","num":1,"lv":7,"sec":7,"type":"mcq","q":"عند إيجاد الوسط الحسابي فإننا نستخدم:","opts":["كل القيم","بعض القيم","أكبر القيم فقط","أصغر القيم فقط"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"الوسط الحسابي = مجموع كل القيم ÷ عددها، فبيستخدم كل القيم، وده اللي بيخليه يتأثر بالقيم المتطرفة.","steps":[],"src":"المختصر — س4","tag":null},{"id":"L08-02","num":2,"lv":7,"sec":7,"type":"num","q":"الوسط الحسابي للقيم: 4، 6، 8، 10، 12 =","opts":null,"correct":null,"ans":null,"n":8,"tol":0.01,"unit":"","exp":"مجموع القيم ÷ عددها.","steps":["المجموع = 4 + 6 + 8 + 10 + 12 = 40","40 ÷ 5 = 8"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L08-03","num":3,"lv":7,"sec":7,"type":"num","q":"أعمار 20 طالبًا مجموعها 163 سنة. الوسط الحسابي لأعمارهم =","opts":null,"correct":null,"ans":null,"n":8.15,"tol":0.01,"unit":"سنة","exp":"الوسط = مجموع القيم ÷ عددها.","steps":["x̄ = 163 ÷ 20","8.15 سنة"],"src":"امتحان 2015 — س5 (أ)","tag":"مسألة — اكتب الإجابة"},{"id":"L08-04","num":4,"lv":7,"sec":7,"type":"num","q":"درجات: 10، 12، 14، 16، 18. الوسط الحسابي =","opts":null,"correct":null,"ans":null,"n":14,"tol":0.01,"unit":"","exp":"مجموع الدرجات ÷ عددها.","steps":["المجموع = 70","70 ÷ 5 = 14"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L08-05","num":5,"lv":7,"sec":7,"type":"num","q":"متوسط أوزان 60 فأرًا 480.33 جم، وكل فأر يزيد 2 جم كل يوم. الوسط الحسابي بعد 5 أيام =","opts":null,"correct":null,"ans":null,"n":490.33,"tol":0.05,"unit":"جم","exp":"الإضافة الثابتة تُضاف للوسط نفسه: كل فأر يزيد 2 × 5 = 10 جم.","steps":["الزيادة لكل فأر = 2 × 5 = 10 جم","الوسط الجديد = 480.33 + 10","490.33 جم"],"src":"امتحان 2013/2014 — س1.1","tag":"مسألة — اكتب الإجابة"},{"id":"L08-06","num":6,"lv":7,"sec":7,"type":"num","q":"متوسط 5 قيم يساوي 20. مجموع هذه القيم =","opts":null,"correct":null,"ans":null,"n":100,"tol":0.01,"unit":"","exp":"من القانون: x̄ = Σx ÷ n، إذن Σx = x̄ × n.","steps":["Σx = 20 × 5 = 100"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L08-07","num":7,"lv":7,"sec":7,"type":"num","q":"مجموع 8 قيم يساوي 96. الوسط الحسابي لها =","opts":null,"correct":null,"ans":null,"n":12,"tol":0.01,"unit":"","exp":"الوسط = المجموع ÷ العدد.","steps":["96 ÷ 8 = 12"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L08-08","num":8,"lv":7,"sec":7,"type":"mcq","q":"إذا أضفنا لمجموعة قيم قيمة جديدة مساوية للوسط الحسابي القديم، فإن الوسط الجديد:","opts":["يزيد","يقل","يفضل كما هو","يتضاعف"],"correct":2,"ans":null,"n":null,"tol":null,"unit":"","exp":"القيمة الجديدة = الوسط، فالمجموع زاد بمقدار الوسط والعدد زاد بواحد، فالوسط ما بيتغيرش.","steps":[],"src":"المذكرة","tag":null},{"id":"L08-09","num":9,"lv":7,"sec":7,"type":"num","q":"متوسط أعمار 10 طلاب 15 سنة. انضم لهم طالب عمره 15 سنة. الوسط الجديد =","opts":null,"correct":null,"ans":null,"n":15,"tol":0.01,"unit":"سنة","exp":"القيمة المضافة تساوي الوسط، فالوسط ما بيتغيرش.","steps":["المجموع القديم = 150","المجموع الجديد = 165، والعدد = 11","165 ÷ 11 = 15 سنة"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L08-10","num":10,"lv":7,"sec":7,"type":"tf","q":"الوسط الحسابي يمكن حسابه للبيانات الوصفية مثل الألوان.","opts":null,"correct":null,"ans":"خطأ","n":null,"tol":null,"unit":"","exp":"الوسط بيحتاج قيمًا عددية؛ البيانات الوصفية (ألوان، أسماء) مينفعش نجمعها. المنوال هو المقياس المناسب ليها.","steps":[],"src":"امتحان 2013/2014 — ورقة الإجابة","tag":null},{"id":"L09-01","num":1,"lv":8,"sec":8,"type":"num","q":"جدول تكراري: مراكز الفئات 35، 45، 55، 65، 75 وتكراراتها 9، 15، 24، 15، 9 (المجموع 72). الوسط الحسابي =","opts":null,"correct":null,"ans":null,"n":55,"tol":0.05,"unit":"","exp":"في البيانات المبوبة: x̄ = Σfx ÷ Σf، حيث x مركز الفئة.","steps":["Σfx = 9×35 + 15×45 + 24×55 + 15×65 + 9×75","315 + 675 + 1320 + 975 + 675 = 3960","x̄ = 3960 ÷ 72 = 55"],"src":"المختصر — س19","tag":"مسألة — اكتب الإجابة"},{"id":"L09-02","num":2,"lv":8,"sec":8,"type":"num","q":"مراكز فئات 30، 40، 50، 60، 70 وتكرارات 8، 15، 34، 15، 8 (المجموع 80). الوسط =","opts":null,"correct":null,"ans":null,"n":50,"tol":0.05,"unit":"","exp":"x̄ = Σfx ÷ Σf.","steps":["Σfx = 8×30 + 15×40 + 34×50 + 15×60 + 8×70","240 + 600 + 1700 + 900 + 560 = 4000","x̄ = 4000 ÷ 80 = 50"],"src":"المختصر — س17","tag":"مسألة — اكتب الإجابة"},{"id":"L09-03","num":3,"lv":8,"sec":8,"type":"num","q":"مجموعتان تدرسان المقرر نفسه: الأولى 30 طالبًا بمتوسط 76، والثانية 40 طالبًا بمتوسط 67. الوسط الحسابي للمجموعتين معًا =","opts":null,"correct":null,"ans":null,"n":70.86,"tol":0.05,"unit":"","exp":"الوسط المشترك = (n₁x̄₁ + n₂x̄₂) ÷ (n₁ + n₂).","steps":["(30×76 + 40×67) ÷ 70","(2280 + 2680) ÷ 70","4960 ÷ 70 = 70.86"],"src":"امتحان 2013/2014 — س4","tag":"مسألة — اكتب الإجابة"},{"id":"L09-04","num":4,"lv":8,"sec":8,"type":"num","q":"توزيع 50 طالبًا مجموعه Σfx = 3935. الوسط الحسابي =","opts":null,"correct":null,"ans":null,"n":78.7,"tol":0.05,"unit":"درجة","exp":"x̄ = Σfx ÷ Σf.","steps":["x̄ = 3935 ÷ 50 = 78.7 درجة"],"src":"امتحان 2015 — س2.11","tag":"مسألة — اكتب الإجابة"},{"id":"L09-05","num":5,"lv":8,"sec":8,"type":"num","q":"نفس التوزيع السابق (50 طالبًا، متوسطهم 78.7)، وأضافت لجنة الفرقة درجتين لكل طالب. الوسط بعد الإضافة =","opts":null,"correct":null,"ans":null,"n":80.7,"tol":0.05,"unit":"درجة","exp":"إضافة ثابت لكل القيم تضيف نفس الثابت للوسط.","steps":["الوسط الجديد = 78.7 + 2","80.7 درجة"],"src":"امتحان 2015 — س2.11","tag":"مسألة — اكتب الإجابة"},{"id":"L09-06","num":6,"lv":8,"sec":8,"type":"num","q":"توزيع 50 مزرعة على فئات المساحة: التكرارات 3، 8، 12، 15، 10، 2 ومراكز الفئات 6، 9، 12، 15، 18، 21. الوسط الحسابي =","opts":null,"correct":null,"ans":null,"n":13.62,"tol":0.05,"unit":"ألف فدان","exp":"x̄ = Σfx ÷ Σf بالمراكز.","steps":["Σfx = 3×6 + 8×9 + 12×12 + 15×15 + 10×18 + 2×21","18 + 72 + 144 + 225 + 180 + 42 = 681","x̄ = 681 ÷ 50 = 13.62"],"src":"امتحان 2020/2021 — الورقة الثانية س3","tag":"مسألة — اكتب الإجابة"},{"id":"L09-07","num":7,"lv":8,"sec":8,"type":"num","q":"شعبة فيها 20 طالبًا متوسطهم 60، وشعبة تانية فيها 30 طالبًا متوسطهم 70. الوسط المشترك =","opts":null,"correct":null,"ans":null,"n":66,"tol":0.05,"unit":"","exp":"الوسط المشترك = (n₁x̄₁ + n₂x̄₂) ÷ (n₁ + n₂).","steps":["(20×60 + 30×70) ÷ 50","(1200 + 2100) ÷ 50","3300 ÷ 50 = 66"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L09-08","num":8,"lv":8,"sec":8,"type":"mcq","q":"الوسط الحسابي المرجح يُستخدم عندما:","opts":["تكون كل القيم متساوية الأهمية","تختلف أهمية (وزن) كل قيمة","تكون البيانات وصفية","لا توجد تكرارات"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"لما القيم مش متساوية الأهمية بنضرب كل قيمة في وزنها ونقسم على مجموع الأوزان، زي درجات بأوزان مختلفة.","steps":[],"src":"المذكرة","tag":null},{"id":"L09-09","num":9,"lv":8,"sec":8,"type":"num","q":"درجات مادة بأوزان: أعمال السنة 30 بوزن 20%، الامتحان 60 بوزن 50%، الشفوي 50 بوزن 30%. المتوسط المرجح =","opts":null,"correct":null,"ans":null,"n":51,"tol":0.05,"unit":"درجة","exp":"المتوسط المرجح = Σ(القيمة × وزنها) ÷ Σالأوزان، والأوزان هنا مجموعها 100%.","steps":["(30×0.2) + (60×0.5) + (50×0.3)","6 + 30 + 15 = 51 درجة"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L09-10","num":10,"lv":8,"sec":8,"type":"tf","q":"في البيانات المبوبة نستخدم مراكز الفئات في حساب الوسط الحسابي.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"بنفترض إن كل قيم الفئة متجمعة عند مركزها، فبنستخدم المراكز مع التكرارات: x̄ = Σfx ÷ Σf.","steps":[],"src":"المختصر — قانون الوسط للبيانات المبوبة","tag":null},{"id":"L10-01","num":1,"lv":9,"sec":9,"type":"tf","q":"مجموع انحرافات القيم عن وسطها الحسابي يساوي صفرًا.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"خاصية أساسية للوسط: Σ(x − x̄) = 0، لأن الموجب بيساوي السالب حوالين الوسط.","steps":[],"src":"امتحان 2013/2014 — ورقة الإجابة","tag":null},{"id":"L10-02","num":2,"lv":9,"sec":9,"type":"mcq","q":"من عيوب الوسط الحسابي أنه:","opts":["يتأثر بالقيم المتطرفة (الشاذة)","لا يستخدم كل القيم","لا يمكن حسابه للبيانات الكمية","لا يتأثر بالإضافة أو الضرب"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"لأنه بيدخل فيه كل القيم، أي قيمة شاذة بتسحب الوسط معاها، وده أكبر عيوبه. الوسيط والمنوال مش بيتأثروا بيها.","steps":[],"src":"المختصر — خصائص المتوسطات","tag":null},{"id":"L10-03","num":3,"lv":9,"sec":9,"type":"num","q":"متوسط أوزان عينة 65 كجم، وأضيف 5 كجم لكل طالب. الوسط الجديد =","opts":null,"correct":null,"ans":null,"n":70,"tol":0.01,"unit":"كجم","exp":"الإضافة الثابتة تُضاف للوسط.","steps":["65 + 5 = 70 كجم"],"src":"المختصر — س11","tag":"مسألة — اكتب الإجابة"},{"id":"L10-04","num":4,"lv":9,"sec":9,"type":"num","q":"متوسط درجات 70، وأضيفت 5 درجات لكل طالب. الوسط الجديد =","opts":null,"correct":null,"ans":null,"n":75,"tol":0.01,"unit":"درجة","exp":"الإضافة الثابتة تُضاف للوسط.","steps":["70 + 5 = 75 درجة"],"src":"المختصر — س10 (الورقة الثانية)","tag":"مسألة — اكتب الإجابة"},{"id":"L10-05","num":5,"lv":9,"sec":9,"type":"num","q":"متوسط مجموعة قيم 20، وضربنا كل قيمة في 2. الوسط الجديد =","opts":null,"correct":null,"ans":null,"n":40,"tol":0.01,"unit":"","exp":"الضرب في ثابت يضرب الوسط في نفس الثابت.","steps":["20 × 2 = 40"],"src":"امتحان 2020/2021 — س1","tag":"مسألة — اكتب الإجابة"},{"id":"L10-06","num":6,"lv":9,"sec":9,"type":"num","q":"متوسط مجموعة قيم 20، وأضفنا 2 لكل قيمة. الوسط الجديد =","opts":null,"correct":null,"ans":null,"n":22,"tol":0.01,"unit":"","exp":"الإضافة الثابتة تُضاف للوسط، والتشتت ما بيتغيرش.","steps":["20 + 2 = 22"],"src":"امتحان 2020/2021 — س1","tag":"مسألة — اكتب الإجابة"},{"id":"L10-07","num":7,"lv":9,"sec":9,"type":"tf","q":"إذا ضربنا كل قيم مجموعة في ثابت c فإن الوسط الحسابي يُضرب في c.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"من خصائص الوسط: الضرب في ثابت يضرب الوسط في نفس الثابت، والإضافة الثابتة تُضاف للوسط.","steps":[],"src":"امتحان 2020/2021 — س1","tag":null},{"id":"L10-08","num":8,"lv":9,"sec":9,"type":"tf","q":"إضافة ثابت لكل قيم المجموعة تغيّر الانحراف المعياري.","opts":null,"correct":null,"ans":"خطأ","n":null,"tol":null,"unit":"","exp":"الإضافة الثابتة بتنقل التوزيع كله بدون ما تغير المسافات بين القيم، فالانحرافات والتشتت والانحراف المعياري بتفضل زي ما هي.","steps":[],"src":"امتحان 2020/2021 — س1","tag":null},{"id":"L10-09","num":9,"lv":9,"sec":9,"type":"mcq","q":"الوسط الحسابي لمجموعة قيم كلها تساوي 70 هو:","opts":["0","70","أكبر من 70","لا يمكن تحديده"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"لما كل القيم متساوية، مجموعها = 70n، والقسمة على n بترجع 70.","steps":[],"src":"امتحان 2015 — س4 (ب)","tag":null},{"id":"L10-10","num":10,"lv":9,"sec":9,"type":"mcq","q":"أي العبارات التالية صحيحة عن الوسط الحسابي؟","opts":["مجموع مربعات انحرافاته عن أي قيمة أخرى أكبر من مجموع مربعات انحرافته عن الوسط","مجموع انحرافاته عن الوسط لا يساوي صفرًا","لا يتأثر بالقيم المتطرفة","يمكن حسابه للبيانات الوصفية"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"دي خاصية «أقل مجموع مربعات»: Σ(x − x̄)² أصغر ما يمكن، وأي قيمة تانية (زي Q) بيدي مجموع مربعات أكبر. الشيت الأول بيبرهنها بأرقام.","steps":[],"src":"الشيت الأول","tag":null},{"id":"L11-01","num":1,"lv":10,"sec":10,"type":"mcq","q":"في العينات العشوائية، الوسيط هو:","opts":["القيمة التي تتوسط الأعداد، أو الوسط الحسابي للقيمتين اللتين تتوسطان الأعداد","القيمة الأكثر تكرارًا","مجموع القيم ÷ عددها","أكبر قيمة − أصغر قيمة"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"الوسيط هو القيمة اللي بتقع في المنتصف بعد الترتيب؛ ولو العدد زوجي بناخد وسط القيمتين الوسطيتين.","steps":[],"src":"امتحان 2013/2014 — ورقة الإجابة","tag":null},{"id":"L11-02","num":2,"lv":10,"sec":10,"type":"tf","q":"لا يمكن حساب الوسيط في الجداول التكرارية المفتوحة.","opts":null,"correct":null,"ans":"خطأ","n":null,"tol":null,"unit":"","exp":"الوسيط ممكن يتحدد من التكرار المتجمع، واللي بيصعب في الجداول المفتوحة هو الوسط الحسابي (لأنه محتاج مراكز الفئات).","steps":[],"src":"امتحان 2013/2014 — ورقة الإجابة","tag":null},{"id":"L11-03","num":3,"lv":10,"sec":10,"type":"num","q":"أعمار عينة من الموظفين: 18، 21، 25، 27، 29. الوسيط =","opts":null,"correct":null,"ans":null,"n":25,"tol":0.01,"unit":"سنة","exp":"بعد الترتيب، عدد القيم فردي (5)، فالوسيط هو القيمة الثالثة.","steps":["الترتيب: 18، 21، 25، 27، 29","القيمة الثالثة = 25"],"src":"المختصر — س12","tag":"مسألة — اكتب الإجابة"},{"id":"L11-04","num":4,"lv":10,"sec":10,"type":"num","q":"الوسيط للأرقام: 12، 14، 17، 21، 24 =","opts":null,"correct":null,"ans":null,"n":17,"tol":0.01,"unit":"","exp":"عدد فردي، فالوسيط هو القيمة الوسطى بعد الترتيب.","steps":["الترتيب: 12، 14، 17، 21، 24","الوسيط = 17"],"src":"المختصر — س12 (الورقة الثانية)","tag":"مسألة — اكتب الإجابة"},{"id":"L11-05","num":5,"lv":10,"sec":10,"type":"num","q":"أعمار مجموعة من الطلاب: 6، 6، 9، 8، 6، 10، 9، 9، 8، 7، 8، 6، 7، 8، 8، 11، 10، 11، 8، 8. الوسيط =","opts":null,"correct":null,"ans":null,"n":8,"tol":0.01,"unit":"سنة","exp":"عدد القيم 20 (زوجي)، فالوسيط = متوسط القيمتين العاشرة والحادية عشرة بعد الترتيب.","steps":["بعد الترتيب: 6،6،6،6،7،7،8،8،8،8،8،8،8،9،9،9،10،10،11،11","القيمتان العاشرة والحادية عشرة = 8 و8","الوسيط = 8"],"src":"امتحان 2015 — س5 (أ)","tag":"مسألة — اكتب الإجابة"},{"id":"L11-06","num":6,"lv":10,"sec":10,"type":"num","q":"توزيع 50 طالبًا: الفئات 49.5-59.5 (0)، 59.5-69.5 (8)، 69.5-79.5 (18)، 79.5-89.5 (16)، 89.5-99.5 (8). الوسيط =","opts":null,"correct":null,"ans":null,"n":78.94,"tol":0.1,"unit":"درجة","exp":"الوسيط = A + [(Σf/2 − f₁) ÷ f₂] × L، حيث f₁ التكرار المتجمع قبل الفئة الوسيطة.","steps":["Σf/2 = 25، والتكرار المتجمع قبل الفئة الوسيطة = 8","الفئة الوسيطة 69.5-79.5 وتكرارها 18، وطولها 10","الوسيط = 69.5 + [(25 − 8) ÷ 18] × 10","69.5 + 9.44 = 78.94 درجة"],"src":"امتحان 2020/2021 — س3","tag":"مسألة — اكتب الإجابة"},{"id":"L11-07","num":7,"lv":10,"sec":10,"type":"num","q":"توزيع 80 طالبًا في 7 فئات: 53-59 (3)، 60-66 (15)، 67-73 (14)، 74-80 (26)، 81-87 (10)، 88-94 (8)، 95-101 (4). الوسيط =","opts":null,"correct":null,"ans":null,"n":76.15,"tol":0.1,"unit":"درجة","exp":"الفئة الوسيطة هي اللي فيها التكرار رقم Σf/2 = 40.","steps":["Σf/2 = 40، والتكرار المتجمع قبل الفئة الوسيطة = 32","الفئة الوسيطة 74-80، تكرارها 26، وطولها 7","الوسيط = 74 + [(40 − 32) ÷ 26] × 7","74 + 2.15 = 76.15 درجة"],"src":"امتحان 2020/2021 — س4","tag":"مسألة — اكتب الإجابة"},{"id":"L11-08","num":8,"lv":10,"sec":10,"type":"num","q":"توزيع 97 طالبًا: 90-100 (4)، 100-110 (15)، 110-120 (37)، 120-130 (26)، 130-140 (11)، 140-150 (4). الوسيط =","opts":null,"correct":null,"ans":null,"n":117.97,"tol":0.1,"unit":"درجة","exp":"Σf/2 = 48.5، والتكرار المتجمع قبل الفئة الوسيطة 110-120 هو 19.","steps":["Σf/2 = 97 ÷ 2 = 48.5","التكرار المتجمع: 4، 19، 56، 82، 93، 97","الفئة الوسيطة 110-120، f = 37، L = 10","الوسيط = 110 + [(48.5 − 19) ÷ 37] × 10","110 + 7.97 = 117.97 درجة"],"src":"امتحان 2013/2014 — س1.5","tag":"مسألة — اكتب الإجابة"},{"id":"L11-09","num":9,"lv":10,"sec":10,"type":"tf","q":"الوسيط يتأثر بالقيم المتطرفة.","opts":null,"correct":null,"ans":"خطأ","n":null,"tol":null,"unit":"","exp":"الوسيط بيعتمد على الترتيب ومكان القيمة الوسطى فقط، فلو أكبر قيمة بقت ضعفها الوسيط ما بيتحركش. اللي بيتأثر هو الوسط الحسابي.","steps":[],"src":"المختصر — خصائص المتوسطات","tag":null},{"id":"L11-10","num":10,"lv":10,"sec":10,"type":"mcq","q":"إذا كان عدد القيم زوجيًا، فإن الوسيط يساوي:","opts":["القيمة الوسطى فقط","الوسط الحسابي للقيمتين الوسطيتين","أكبر قيمة","المنوال"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"مفيش قيمة واحدة في النص، فبناخد القيمتين الوسطيتين ونجيب متوسطهما الحسابي.","steps":[],"src":"المختصر — قانون الوسيط","tag":null},{"id":"L12-01","num":1,"lv":11,"sec":11,"type":"tf","q":"يتأثر المنوال بالقيم المتطرفة.","opts":null,"correct":null,"ans":"خطأ","n":null,"tol":null,"unit":"","exp":"المنوال بيعتمد على التكرار مش على مقدار القيمة، فقيمة شاذة ظهرت مرة واحدة مش هتغير المنوال.","steps":[],"src":"امتحان 2013/2014 — ورقة الإجابة","tag":null},{"id":"L12-02","num":2,"lv":11,"sec":11,"type":"mcq","q":"المنوال يعتمد في حسابه على:","opts":["كل القيم","قيمة أو قيمتين على الأكثر (الأكثر تكرارًا)","أكبر قيمة","أصغر قيمة"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"المنوال هو القيمة (أو القيمتين) الأكثر تكرارًا، فهو مش بيستخدم كل القيم زي الوسط.","steps":[],"src":"امتحان 2013/2014 — ورقة الإجابة","tag":null},{"id":"L12-03","num":3,"lv":11,"sec":11,"type":"num","q":"أعمار الطلاب: 6، 6، 9، 8، 6، 10، 9، 9، 8، 7، 8، 6، 7، 8، 8، 11، 10، 11، 8، 8. المنوال =","opts":null,"correct":null,"ans":null,"n":8,"tol":0.01,"unit":"سنة","exp":"المنوال هو القيمة الأكثر تكرارًا.","steps":["تكرار 8 = 7 مرات (أكبر تكرار)","المنوال = 8 سنوات"],"src":"امتحان 2015 — س5 (أ)","tag":"مسألة — اكتب الإجابة"},{"id":"L12-04","num":4,"lv":11,"sec":11,"type":"num","q":"توزيع درجات: 50-60 (8)، 60-70 (8)، 70-80 (12)، 80-90 (8)، 90-100 (2). المنوال =","opts":null,"correct":null,"ans":null,"n":75,"tol":0.1,"unit":"درجة","exp":"المنوال = L + [(f − f₁) ÷ (2f − f₁ − f₂)] × h، والفئة المنوالية هي صاحبة أكبر تكرار.","steps":["الفئة المنوالية 70-80 (أكبر تكرار = 12)، L = 70، f₁ = 8، f₂ = 8، h = 10","المنوال = 70 + [(12 − 8) ÷ (24 − 8 − 8)] × 10","70 + (4 ÷ 8) × 10 = 75 درجة"],"src":"المختصر — س18","tag":"مسألة — اكتب الإجابة"},{"id":"L12-05","num":5,"lv":11,"sec":11,"type":"num","q":"توزيع 80 طالبًا: 53-59 (3)، 60-66 (15)، 67-73 (14)، 74-80 (26)، 81-87 (10)، 88-94 (8)، 95-101 (4). المنوال =","opts":null,"correct":null,"ans":null,"n":77,"tol":0.1,"unit":"درجة","exp":"الفئة المنوالية 74-80 (أكبر تكرار 26)، وطول الفئة 7.","steps":["L = 74، f = 26، f₁ = 14، f₂ = 10، h = 7","المنوال = 74 + [(26 − 14) ÷ (52 − 14 − 10)] × 7","74 + (12 ÷ 28) × 7 = 74 + 3 = 77 درجة"],"src":"امتحان 2020/2021 — س4","tag":"مسألة — اكتب الإجابة"},{"id":"L12-06","num":6,"lv":11,"sec":11,"type":"num","q":"توزيع 97 طالبًا: 90-100 (4)، 100-110 (15)، 110-120 (37)، 120-130 (26)، 130-140 (11)، 140-150 (4). المنوال =","opts":null,"correct":null,"ans":null,"n":116.67,"tol":0.1,"unit":"درجة","exp":"الفئة المنوالية 110-120 (أكبر تكرار 37).","steps":["L = 110، f = 37، f₁ = 15، f₂ = 26، h = 10","المنوال = 110 + [(37 − 15) ÷ (74 − 15 − 26)] × 10","110 + (22 ÷ 33) × 10 = 116.67 درجة"],"src":"امتحان 2013/2014 — س1.6","tag":"مسألة — اكتب الإجابة"},{"id":"L12-07","num":7,"lv":11,"sec":11,"type":"mcq","q":"إذا لم يتكرر أي قيمة في مجموعة البيانات، فإن المنوال:","opts":["صفر","لا يوجد منوال","يساوي الوسط","يساوي الوسيط"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"المختصر بينبّه: لما مفيش رقم متكرر بنقول «لا يوجد منوال»، ومش بنقول صفر.","steps":[],"src":"المختصر — قانون المنوال","tag":null},{"id":"L12-08","num":8,"lv":11,"sec":11,"type":"tf","q":"يمكن حساب المنوال للبيانات الوصفية.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"المنوال بيعتمد على التكرار، فممكن نحدد أكثر لون أو أكثر تقدير تكرارًا، وده اللي بيميزه عن الوسط والوسيط.","steps":[],"src":"المختصر — خصائص المتوسطات","tag":null},{"id":"L12-09","num":9,"lv":11,"sec":11,"type":"mcq","q":"توزيع فيه قيمتان لهما نفس أعلى تكرار يسمى:","opts":["وحيد المنوال","ثنائي المنوال","متماثل","لا منوال"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"لما قيمتين بيتشاركوا أعلى تكرار، التوزيع ثنائي المنوال (Bimodal)، وممكن يبقى متعدد المنوال لو أكتر من قيمتين.","steps":[],"src":"المذكرة","tag":null},{"id":"L12-10","num":10,"lv":11,"sec":11,"type":"num","q":"القيم: 2، 4، 4، 4، 6، 7، 9. المنوال =","opts":null,"correct":null,"ans":null,"n":4,"tol":0.01,"unit":"","exp":"القيمة الأكثر تكرارًا هي 4 (تكررت 3 مرات).","steps":["تكرار 4 = 3 (أكبر تكرار)","المنوال = 4"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L13-01","num":1,"lv":12,"sec":12,"type":"num","q":"الوسط الهندسي للأرقام: 5، 7، 9، 3 =","opts":null,"correct":null,"ans":null,"n":5.5444,"tol":0.01,"unit":"","exp":"الوسط الهندسي = الجذر النوني لحاصل ضرب القيم.","steps":["حاصل الضرب = 5 × 7 × 9 × 3 = 945","الجذر الرابع لـ 945 = 5.5444"],"src":"المختصر — س13","tag":"مسألة — اكتب الإجابة"},{"id":"L13-02","num":2,"lv":12,"sec":12,"type":"num","q":"الوسط الهندسي للأرقام: 6، 7، 8، 9 =","opts":null,"correct":null,"ans":null,"n":7.415,"tol":0.01,"unit":"","exp":"الوسط الهندسي = الجذر الرابع لحاصل ضرب الأربعة أرقام.","steps":["حاصل الضرب = 6 × 7 × 8 × 9 = 3024","الجذر الرابع لـ 3024 = 7.415"],"src":"المختصر — س13 (الورقة الثانية)","tag":"مسألة — اكتب الإجابة"},{"id":"L13-03","num":3,"lv":12,"sec":12,"type":"mcq","q":"من خصائص الوسط الهندسي أنه يستخدم:","opts":["كل الأرقام","بعض الأرقام","أكبر الأرقام فقط","أصغر الأرقام فقط"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"الوسط الهندسي بيضرب كل القيم وياخد الجذر النوني، فهو بيستخدم كل الأرقام زي الوسط الحسابي.","steps":[],"src":"المختصر — س10","tag":null},{"id":"L13-04","num":4,"lv":12,"sec":12,"type":"mcq","q":"عند حساب الوسط التوافقي لمجموعة من الأرقام فإننا نستخدم:","opts":["جميع الأرقام","بعض الأرقام فقط","أكبر الأرقام فقط","أصغر الأرقام فقط"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"الوسط التوافقي = n ÷ مجموع مقلوبات القيم، فبيدخل فيه كل الأرقام.","steps":[],"src":"المختصر — س4 (الورقة الثانية)","tag":null},{"id":"L13-05","num":5,"lv":12,"sec":12,"type":"mcq","q":"………… هو مقياس لمتوسط المنازل (معدلات النمو) وليس متوسط القيم.","opts":["الوسط الهندسي","الوسط التوافقي","الوسيط","المنوال"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"الوسط الهندسي بيتستخدم في معدلات النمو ومتوسطات النسب (زي نمو الإنتاج أو الأسعار)، وده اللي بيفرق عن الوسط الحسابي.","steps":[],"src":"امتحان 2013/2014 — ورقة الإجابة","tag":"أكمل الفراغ"},{"id":"L13-06","num":6,"lv":12,"sec":12,"type":"tf","q":"يمكن إيجاد الوسط الهندسي بيانيًا.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"المختصر: الوسط الحسابي والهندسي والتوافقي يمكن إيجادهم بيانيًا، أما الوسيط والمنوال فلا يمكن إيجادهم بيانيًا (على الرسم).","steps":[],"src":"المختصر — س1 (الورقة الثانية)","tag":null},{"id":"L13-07","num":7,"lv":12,"sec":12,"type":"num","q":"الوسط الهندسي للرقمين 4 و 9 =","opts":null,"correct":null,"ans":null,"n":6,"tol":0.01,"unit":"","exp":"الوسط الهندسي لعددين = الجذر التربيعي لحاصل ضربهما.","steps":["√(4 × 9) = √36","6"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L13-08","num":8,"lv":12,"sec":12,"type":"num","q":"الوسط التوافقي للرقمين 4 و 9 =","opts":null,"correct":null,"ans":null,"n":5.54,"tol":0.03,"unit":"","exp":"الوسط التوافقي = n ÷ مجموع مقلوبات القيم.","steps":["H = 2 ÷ (1/4 + 1/9)","2 ÷ (0.25 + 0.1111) = 2 ÷ 0.3611","5.54"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L13-09","num":9,"lv":12,"sec":12,"type":"num","q":"الوسط الهندسي للأرقام: 2، 8، 4 =","opts":null,"correct":null,"ans":null,"n":4,"tol":0.01,"unit":"","exp":"الوسط الهندسي لثلاثة أرقام = الجذر التكعيبي لحاصل ضربهم.","steps":["2 × 8 × 4 = 64","الجذر التكعيبي لـ 64 = 4"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L13-10","num":10,"lv":12,"sec":12,"type":"mcq","q":"الوسط الهندسي يُستخدم أساسًا في:","opts":["متوسط معدلات النمو والنسب المئوية","متوسط الأوزان","متوسط درجات الطلاب","متوسط الأطوال"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"لما الظاهرة بتنمو بنسبة مئوية سنوية، الوسط الهندسي هو اللي بيعطي متوسط معدل النمو الصحيح، بخلاف الوسط الحسابي اللي بيبالغ.","steps":[],"src":"المذكرة","tag":null},{"id":"L14-01","num":1,"lv":13,"sec":13,"type":"tf","q":"في بعض الحالات تتساوى قيم الوسط الحسابي والوسيط والمنوال.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"في التوزيع المتماثل تمامًا (الجرسي) الثلاثة بيتساووا، وده أساس الحكم على تماثل التوزيع.","steps":[],"src":"امتحان 2013/2014 — ورقة الإجابة","tag":null},{"id":"L14-02","num":2,"lv":13,"sec":13,"type":"mcq","q":"في التوزيع المتماثل (الجرسي) فإن:","opts":["الوسط = الوسيط = المنوال","الوسط أكبر الثلاثة والمنوال أصغرهم","الوسط أصغر الثلاثة والمنوال أكبرهم","لا توجد علاقة بينهم"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"التماثل معناه إن النصفين متطابقين، فالوسط والوسيط والمنوال بيقعوا في نفس النقطة.","steps":[],"src":"امتحان 2020/2021 — الورقة الثانية س4","tag":null},{"id":"L14-03","num":3,"lv":13,"sec":13,"type":"tf","q":"لا يتأثر الوسيط بالقيم المتطرفة.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"الوسيط بيعتمد على موقع القيمة الوسطى بعد الترتيب، فالقيم الشاذة في الأطراف ما بتحركهوش.","steps":[],"src":"امتحان 2013/2014 — ورقة الإجابة","tag":null},{"id":"L14-04","num":4,"lv":13,"sec":13,"type":"tf","q":"المنوال لا يأخذ جميع القيم في الاعتبار عند حسابه.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"المنوال بيعتمد على القيمة أو القيمتين الأكثر تكرارًا فقط، فمش بياخد كل القيم زي الوسط الحسابي.","steps":[],"src":"امتحان 2013/2014 — ورقة الإجابة","tag":null},{"id":"L14-05","num":5,"lv":13,"sec":13,"type":"tf","q":"يصعب حساب الوسط الحسابي في حالة البيانات الوصفية.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"الوسط محتاج جمع وقسمة، والبيانات الوصفية (ألوان، تقديرات) مش أرقام، فبيصعب حسابه. المنوال هو البديل.","steps":[],"src":"امتحان 2013/2014 — ورقة الإجابة","tag":null},{"id":"L14-06","num":6,"lv":13,"sec":13,"type":"tf","q":"يسهل حساب الوسط الحسابي دون ترتيب البيانات أو تجميعها.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"الوسط بيحتاج مجموع القيم وعددها بس، مش محتاج ترتيب زي الوسيط ولا جدول تكراري.","steps":[],"src":"امتحان 2013/2014 — ورقة الإجابة","tag":null},{"id":"L14-07","num":7,"lv":13,"sec":13,"type":"mcq","q":"………… يصعب حسابه في الجداول التكرارية المفتوحة.","opts":["الوسط الحسابي","الوسيط","المنوال","المدى"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"الوسط محتاج مراكز الفئات، والفئة المفتوحة مالهاش مركز. الوسيط والمنوال ممكن يتحددوا من التكرارات.","steps":[],"src":"امتحان 2013/2014 — ورقة الإجابة","tag":null},{"id":"L14-08","num":8,"lv":13,"sec":13,"type":"mcq","q":"المقياس المناسب لوصف بيانات وصفية (مثل أكثر لون مفضل) هو:","opts":["الوسط الحسابي","الوسيط","المنوال","الانحراف المعياري"],"correct":2,"ans":null,"n":null,"tol":null,"unit":"","exp":"المنوال هو المقياس الوحيد اللي بيشتغل على البيانات الوصفية، لأنه بيعتمد على التكرار مش على القيمة الرقمية.","steps":[],"src":"المختصر — خصائص المتوسطات","tag":null},{"id":"L14-09","num":9,"lv":13,"sec":13,"type":"mcq","q":"………… هو القيمة التي يقل عنها نصف عدد القيم ويزيد عنها النصف الآخر.","opts":["الوسيط","المنوال","الوسط الحسابي","المدى"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"ده تعريف الوسيط بالحرف: القيمة اللي بتقسم البيانات المرتبة لنصفين متساويين.","steps":[],"src":"امتحان 2013/2014 — ورقة الإجابة","tag":null},{"id":"L14-10","num":10,"lv":13,"sec":13,"type":"mcq","q":"أي مقاييس النزعة المركزية لا يتأثر بالقيم المتطرفة ويصلح للجداول المفتوحة؟","opts":["الوسط الحسابي","الوسيط والمنوال","الانحراف المعياري","التباين"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"الوسيط بيعتمد على الترتيب والمنوال على التكرار، فالاتنين ما بيتأثروش بالقيم الشاذة، وممكن يتحددوا حتى لو فيه فئات مفتوحة.","steps":[],"src":"المختصر — خصائص المتوسطات","tag":null},{"id":"L15-01","num":1,"lv":14,"sec":14,"type":"num","q":"أكبر درجة في مجموعة 97 وأصغر درجة 53. المدى =","opts":null,"correct":null,"ans":null,"n":44,"tol":0.01,"unit":"درجة","exp":"المدى = أكبر قيمة − أصغر قيمة.","steps":["97 − 53 = 44 درجة"],"src":"امتحان 2015 — س2.3","tag":"مسألة — اكتب الإجابة"},{"id":"L15-02","num":2,"lv":14,"sec":14,"type":"num","q":"توزيع في 7 فئات أولها 53-59 وآخرها 95-101. المدى من الجدول التكراري =","opts":null,"correct":null,"ans":null,"n":48,"tol":0.01,"unit":"درجة","exp":"المدى من الجدول = النهاية العليا للفئة الأخيرة − النهاية الدنيا للفئة الأولى.","steps":["101 − 53 = 48 درجة"],"src":"امتحان 2020/2021 — س4","tag":"مسألة — اكتب الإجابة"},{"id":"L15-03","num":3,"lv":14,"sec":14,"type":"num","q":"إذا كان Σf = 15 و Σf|x − x̄| = 72، فإن الانحراف المتوسط =","opts":null,"correct":null,"ans":null,"n":4.8,"tol":0.25,"unit":"","exp":"MD = Σf|x − x̄| ÷ Σf.","steps":["MD = 72 ÷ 15 = 4.8"],"src":"المختصر — س14","tag":"مسألة — اكتب الإجابة"},{"id":"L15-04","num":4,"lv":14,"sec":14,"type":"num","q":"إذا كان n = 5 و Σ|x − x̄| = 15، فإن الانحراف المتوسط =","opts":null,"correct":null,"ans":null,"n":3,"tol":0.01,"unit":"","exp":"MD = Σ|x − x̄| ÷ n.","steps":["MD = 15 ÷ 5 = 3"],"src":"المختصر — س14 (الورقة الثانية)","tag":"مسألة — اكتب الإجابة"},{"id":"L15-05","num":5,"lv":14,"sec":14,"type":"mcq","q":"في التوزيع التكراري المنتظم، ………… هو الفرق بين مركزي أي فئتين متتاليتين.","opts":["طول الفئة","مركز الفئة","المدى","التكرار"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"لأن المراكز بتتقدم بنفس مقدار طول الفئة كل مرة، فالفرق بين مركزين متتاليين = طول الفئة.","steps":[],"src":"امتحان 2013/2014 — ورقة الإجابة","tag":null},{"id":"L15-06","num":6,"lv":14,"sec":14,"type":"num","q":"الانحراف المتوسط للقيم: 4، 6، 8، 10، 12 =","opts":null,"correct":null,"ans":null,"n":2.4,"tol":0.05,"unit":"","exp":"MD = مجموع القيم المطلقة للانحرافات عن الوسط ÷ عدد القيم.","steps":["الوسط = 8","|4−8| + |6−8| + |8−8| + |10−8| + |12−8| = 4 + 2 + 0 + 2 + 4 = 12","MD = 12 ÷ 5 = 2.4"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L15-07","num":7,"lv":14,"sec":14,"type":"num","q":"المدى للقيم: 4، 6، 8، 10، 12 =","opts":null,"correct":null,"ans":null,"n":8,"tol":0.01,"unit":"","exp":"المدى = أكبر قيمة − أصغر قيمة.","steps":["12 − 4 = 8"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L15-08","num":8,"lv":14,"sec":14,"type":"tf","q":"مجموع القيم المطلقة لانحرافات القيم عن الوسيط أقل من أو يساوي مجموع انحرافاتها المطلقة عن أي قيمة أخرى.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"دي خاصية الوسيط اللي بيبرهنها الشيت الثاني بأرقام: مجموع Σ|x − Med| أقل من Σ|x − Q| لأي قيمة Q مختلفة عن الوسيط.","steps":[],"src":"الشيت الثاني","tag":null},{"id":"L15-09","num":9,"lv":14,"sec":14,"type":"tf","q":"المدى يتأثر بالقيم المتطرفة.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"المدى بيعتمد على أكبر وأصغر قيمة فقط، فأي قيمة شاذة بتغيّره فورًا، وده أكبر عيوبه.","steps":[],"src":"المذكرة","tag":null},{"id":"L15-10","num":10,"lv":14,"sec":14,"type":"mcq","q":"المدى يساوي:","opts":["أكبر قيمة − أصغر قيمة","أكبر قيمة + أصغر قيمة","الوسط ÷ 2","الفرق بين الوسط والوسيط"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"المدى (Range) = أكبر قيمة − أصغر قيمة، وهو أبسط مقاييس التشتت وأكثرها تأثرًا بالشواذ.","steps":[],"src":"المختصر — قانون المدى","tag":null},{"id":"L16-01","num":1,"lv":15,"sec":15,"type":"tf","q":"الانحراف المعياري هو الجذر التربيعي للتباين.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"التباين s² هو متوسط مربعات الانحرافات، والانحراف المعياري s هو جذره التربيعي، وده اللي بيرجّع الوحدة الأصلية.","steps":[],"src":"المختصر — س3","tag":null},{"id":"L16-02","num":2,"lv":15,"sec":15,"type":"num","q":"إذا كان Σf = 20 و Σf(x − x̄)² = 500، فإن الانحراف المعياري =","opts":null,"correct":null,"ans":null,"n":5,"tol":0.05,"unit":"","exp":"s² = Σf(x − x̄)² ÷ Σf، ثم s = √s².","steps":["s² = 500 ÷ 20 = 25","s = √25 = 5"],"src":"المختصر — س15","tag":"مسألة — اكتب الإجابة"},{"id":"L16-03","num":3,"lv":15,"sec":15,"type":"num","q":"إذا كان Σf = 10 و Σf(x − x̄)² = 90، فإن التباين =","opts":null,"correct":null,"ans":null,"n":9,"tol":0.05,"unit":"","exp":"التباين = متوسط مربعات الانحرافات عن الوسط.","steps":["s² = 90 ÷ 10 = 9"],"src":"المختصر — س11 (الورقة الثانية)","tag":"مسألة — اكتب الإجابة"},{"id":"L16-04","num":4,"lv":15,"sec":15,"type":"tf","q":"التباين هو أحد مقاييس التشتت ويعبر عن مجموع انحرافات القيم عن وسطها الحسابي.","opts":null,"correct":null,"ans":"خطأ","n":null,"tol":null,"unit":"","exp":"التباين = متوسط (مش مجموع) مربعات الانحرافات عن الوسط. مجموع الانحرافات نفسه بيساوي صفرًا أصلًا.","steps":[],"src":"امتحان 2020/2021 — س2","tag":null},{"id":"L16-05","num":5,"lv":15,"sec":15,"type":"tf","q":"الانحراف المتوسط هو متوسط الانحرافات للقيم عن وسطها الحسابي أو وسيطها أو منوالها.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"ممكن نحسب الانحراف المتوسط عن أي من المقاييس الثلاثة، وبناخد القيم المطلقة للانحرافات عشان لا تتلاشى.","steps":[],"src":"امتحان 2020/2021 — س2","tag":null},{"id":"L16-06","num":6,"lv":15,"sec":15,"type":"num","q":"أطوال عشرة أطفال حديثي الولادة كلها 70 سم. الانحراف المعياري =","opts":null,"correct":null,"ans":null,"n":0,"tol":0.001,"unit":"","exp":"كل القيم متساوية، فكل الانحرافات عن الوسط صفر، وبالتالي التباين والانحراف المعياري صفر.","steps":["الوسط = 70","كل الانحرافات = 0","s = 0 (لا يوجد أي تشتت)"],"src":"امتحان 2015 — س4 (ب)","tag":"مسألة — اكتب الإجابة"},{"id":"L16-07","num":7,"lv":15,"sec":15,"type":"num","q":"تباين القيم: 4، 6، 8، 10، 12 =","opts":null,"correct":null,"ans":null,"n":8,"tol":0.05,"unit":"","exp":"s² = مجموع مربعات الانحرافات ÷ n.","steps":["الوسط = 8، والانحرافات: −4، −2، 0، 2، 4","مربعاتها: 16 + 4 + 0 + 4 + 16 = 40","s² = 40 ÷ 5 = 8"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L16-08","num":8,"lv":15,"sec":15,"type":"num","q":"الانحراف المعياري للقيم: 4، 6، 8، 10، 12 =","opts":null,"correct":null,"ans":null,"n":2.83,"tol":0.02,"unit":"","exp":"s = √(مجموع مربعات الانحرافات ÷ n).","steps":["s² = 8","s = √8 = 2.83"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L16-09","num":9,"lv":15,"sec":15,"type":"mcq","q":"إذا أضفنا ثابتًا لكل قيم المجموعة، فإن التباين:","opts":["يزيد","يقل","لا يتغير","يتضاعف"],"correct":2,"ans":null,"n":null,"tol":null,"unit":"","exp":"الإضافة الثابتة بتنقل كل القيم بنفس المقدار، فالمسافات بينها وبين الوسط ما بتتغيرش، فالتباين والانحراف المعياري ثابتين.","steps":[],"src":"امتحان 2020/2021 — س1","tag":null},{"id":"L16-10","num":10,"lv":15,"sec":15,"type":"mcq","q":"الانحراف المعياري يقيس:","opts":["موقع الوسط الحسابي","تشتت القيم حول الوسط الحسابي","أكبر قيمة في البيانات","عدد الفئات"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"هو مقياس تشتت بيقيس متوسط بعد القيم عن الوسط، وبيُعبّر عنه بنفس وحدة البيانات.","steps":[],"src":"المذكرة","tag":null},{"id":"L17-01","num":1,"lv":16,"sec":16,"type":"num","q":"إذا كان متوسط مدة الخدمة 25 سنة والانحراف المعياري 5 سنوات، فإن معامل الاختلاف =","opts":null,"correct":null,"ans":null,"n":20,"tol":0.05,"unit":"%","exp":"CV = (s ÷ x̄) × 100.","steps":["CV = (5 ÷ 25) × 100","20%"],"src":"المختصر — س16 (الورقة الثانية)","tag":"مسألة — اكتب الإجابة"},{"id":"L17-02","num":2,"lv":16,"sec":16,"type":"num","q":"لمتغير الدخل: x̄ = 66.5 و s = 20.01. معامل الاختلاف =","opts":null,"correct":null,"ans":null,"n":30.09,"tol":0.15,"unit":"%","exp":"CV = (s ÷ x̄) × 100.","steps":["CV = (20.01 ÷ 66.5) × 100","30.09% (وبالتقريب لخانتين 30.08%)"],"src":"امتحان 2020/2021 — الورقة الثانية س4","tag":"مسألة — اكتب الإجابة"},{"id":"L17-03","num":3,"lv":16,"sec":16,"type":"num","q":"لمتغير الاستهلاك: ȳ = 55 و s = 23.13. معامل الاختلاف =","opts":null,"correct":null,"ans":null,"n":42.05,"tol":0.1,"unit":"%","exp":"CV = (s ÷ ȳ) × 100.","steps":["CV = (23.13 ÷ 55) × 100","42.05%"],"src":"امتحان 2020/2021 — الورقة الثانية س4","tag":"مسألة — اكتب الإجابة"},{"id":"L17-04","num":4,"lv":16,"sec":16,"type":"num","q":"توزيع متوسطه 78.7 وانحرافه المعياري 10.6. معامل الاختلاف =","opts":null,"correct":null,"ans":null,"n":13.47,"tol":0.1,"unit":"%","exp":"CV = (s ÷ x̄) × 100.","steps":["CV = (10.6 ÷ 78.7) × 100","13.47%"],"src":"امتحان 2020/2021 — س3","tag":"مسألة — اكتب الإجابة"},{"id":"L17-05","num":5,"lv":16,"sec":16,"type":"mcq","q":"معامل الاختلاف يساوي:","opts":["(s ÷ x̄) × 100","(x̄ ÷ s) × 100","s × x̄","s − x̄"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"معامل الاختلاف = الانحراف المعياري ÷ الوسط الحسابي × 100، وبيُعبّر عنه بنسبة مئوية.","steps":[],"src":"المختصر — قانون معامل الاختلاف","tag":null},{"id":"L17-06","num":6,"lv":16,"sec":16,"type":"tf","q":"معامل الاختلاف مقياس نسبي يسمح بمقارنة تشتت مجموعتين مختلفتين في الوحدة.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"لأنه نسبة مئوية بلا وحدة، فممكن نقارن تشتت أوزان بتشتت درجات أو دخل، وده اللي مبيسمحش بيه الانحراف المعياري.","steps":[],"src":"المذكرة","tag":null},{"id":"L17-07","num":7,"lv":16,"sec":16,"type":"num","q":"مجموعة متوسطها 50 وانحرافها المعياري 10. معامل الاختلاف =","opts":null,"correct":null,"ans":null,"n":20,"tol":0.05,"unit":"%","exp":"CV = (s ÷ x̄) × 100.","steps":["(10 ÷ 50) × 100 = 20%"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L17-08","num":8,"lv":16,"sec":16,"type":"mcq","q":"مجموعتان: الأولى متوسطها 100 وانحرافها المعياري 5، والثانية متوسطها 20 وانحرافها 4. الأكثر تشتتًا نسبيًا:","opts":["الأولى (5%)","الثانية (20%)","متساويتان","لا يمكن المقارنة"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"بنقارن بمعامل الاختلاف مش بالانحراف المعياري: الأولى 5% والثانية 20%، فالثانية أكثر تشتتًا نسبيًا رغم إن انحرافها أقل.","steps":[],"src":"المذكرة","tag":null},{"id":"L17-09","num":9,"lv":16,"sec":16,"type":"mcq","q":"لو حدود فئات التوزيع غير واضحة (فئات مفتوحة)، فإن حساب معامل الاختلاف:","opts":["سهل ودقيق","غير ممكن لأننا محتاجين الوسط والانحراف المعياري (مراكز الفئات)","لا يحتاج الوسط","يعتمد على المنوال فقط"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"معامل الاختلاف محتاج الوسط والانحراف المعياري، والاتنين محتاجين مراكز الفئات، فالفئات المفتوحة بتمنع الحساب.","steps":[],"src":"امتحان 2015 — س3 (ب)","tag":null},{"id":"L17-10","num":10,"lv":16,"sec":16,"type":"tf","q":"معامل الاختلاف يُقاس بوحدات نفس المتغير (كجم أو جنيه).","opts":null,"correct":null,"ans":"خطأ","n":null,"tol":null,"unit":"","exp":"معامل الاختلاف نسبة مئوية بلا وحدة، وده بالظبط اللي بيسمح بمقارنة متغيرات مختلفة الوحدات.","steps":[],"src":"المذكرة","tag":null},{"id":"L18-01","num":1,"lv":17,"sec":17,"type":"num","q":"إذا كان x̄ = 30 و s = 2 و x = 40، فإن الدرجة المعيارية z =","opts":null,"correct":null,"ans":null,"n":5,"tol":0.01,"unit":"","exp":"z = (x − x̄) ÷ s.","steps":["z = (40 − 30) ÷ 2","10 ÷ 2 = 5"],"src":"المختصر — س17","tag":"مسألة — اكتب الإجابة"},{"id":"L18-02","num":2,"lv":17,"sec":17,"type":"num","q":"متوسط مدة الخدمة 25 سنة بانحراف معياري 5، وموظف مدة خدمته 30 سنة. z =","opts":null,"correct":null,"ans":null,"n":1,"tol":0.01,"unit":"","exp":"z = (x − x̄) ÷ s.","steps":["z = (30 − 25) ÷ 5","5 ÷ 5 = 1"],"src":"المختصر — س15 (الورقة الثانية)","tag":"مسألة — اكتب الإجابة"},{"id":"L18-03","num":3,"lv":17,"sec":17,"type":"mcq","q":"الدرجة المعيارية z تساوي:","opts":["(x − x̄) ÷ s","(x̄ − s) ÷ x","x ÷ s","s ÷ x̄"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"z بتقيس بعد القيمة عن الوسط بوحدات الانحراف المعياري.","steps":[],"src":"المختصر — قانون الدرجة المعيارية","tag":null},{"id":"L18-04","num":4,"lv":17,"sec":17,"type":"num","q":"إذا كان x̄ = 50 و s = 10 و x = 70، فإن z =","opts":null,"correct":null,"ans":null,"n":2,"tol":0.01,"unit":"","exp":"z = (x − x̄) ÷ s.","steps":["(70 − 50) ÷ 10 = 2"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L18-05","num":5,"lv":17,"sec":17,"type":"num","q":"إذا كان x̄ = 50 و s = 10 و x = 30، فإن z =","opts":null,"correct":null,"ans":null,"n":-2,"tol":0.01,"unit":"","exp":"z = (x − x̄) ÷ s، والإشارة السالبة معناها إن القيمة أقل من الوسط.","steps":["(30 − 50) ÷ 10 = −2"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L18-06","num":6,"lv":17,"sec":17,"type":"mcq","q":"إذا كانت الدرجة المعيارية سالبة، فمعناها أن القيمة:","opts":["أكبر من الوسط","أقل من الوسط","تساوي الوسط","تساوي الصفر"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"إشارة z بتقول موقع القيمة من الوسط: سالبة يعني أقل من الوسط، وموجبة يعني أعلى منه.","steps":[],"src":"المذكرة","tag":null},{"id":"L18-07","num":7,"lv":17,"sec":17,"type":"mcq","q":"الدرجة المعيارية تُستخدم أساسًا في:","opts":["مقارنة قيم من توزيعات مختلفة الوحدات","حساب المنوال","رسم المدرج التكراري","إيجاد التكرار المتجمع"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"لأنها بتحول أي قيمة لعدد من الانحرافات المعيارية، فممكن نقارن طالب في مادة امتحانها سهل بطالب في مادة صعبة.","steps":[],"src":"المذكرة","tag":null},{"id":"L18-08","num":8,"lv":17,"sec":17,"type":"tf","q":"الدرجة المعيارية للقيمة المساوية للوسط الحسابي تساوي صفرًا.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"لو x = x̄، فإن (x − x̄) = 0، فـ z = 0. وده معناه إن القيمة على الوسط بالظبط.","steps":[],"src":"المذكرة","tag":null},{"id":"L18-09","num":9,"lv":17,"sec":17,"type":"num","q":"طالب درجته 80 في مادة متوسطها 70 وانحرافها المعياري 5. z =","opts":null,"correct":null,"ans":null,"n":2,"tol":0.01,"unit":"","exp":"z = (x − x̄) ÷ s.","steps":["(80 − 70) ÷ 5 = 2"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L18-10","num":10,"lv":17,"sec":17,"type":"tf","q":"الدرجة المعيارية تتأثر بوحدات القياس، فلو غيرنا وحدة المتغير تتغير قيمتها.","opts":null,"correct":null,"ans":"خطأ","n":null,"tol":null,"unit":"","exp":"الدرجة المعيارية عدد مجرد بلا وحدة: لو حولنا من كجم لجرام، البسط والمقام بيتغيروا بنفس المعامل، فـ z ثابتة.","steps":[],"src":"المذكرة","tag":null},{"id":"L19-01","num":1,"lv":18,"sec":18,"type":"mcq","q":"إذا كان الوسط الحسابي أصغر من الوسيط، والوسيط أصغر من المنوال، فالتوزيع:","opts":["متماثل","ملتوٍ التواءً سالبًا (يساريًا)","ملتوٍ التواءً موجبًا (يمينيًا)","لا يمكن الحكم"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"لما الوسط أصغر الثلاثة، يبقى الذيل الطويل ناحية القيم الصغيرة (الشمال)، فالتواء سالب وذيل لليسار.","steps":[],"src":"امتحان 2013/2014 — س3","tag":null},{"id":"L19-02","num":2,"lv":18,"sec":18,"type":"mcq","q":"توزيع فيه: المنوال 78.17، والوسط 78.7، والوسيط 78.94 (المنوال أصغرهم والوسيط أكبرهم)، ومعامل الالتواء ≈ 0.05. الحكم على التوزيع:","opts":["التواء موجب واضح","التواء سالب بسيط جدًا والتوزيع شبه متماثل","متماثل تمامًا","لا يمكن الحكم"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"ترتيب المنوال ثم الوسط ثم الوسيط بيدي التواء سالب، لكن المعامل 0.05 قريب جدًا من الصفر، فالتوزيع شبه متماثل.","steps":[],"src":"امتحان 2020/2021 — س3","tag":null},{"id":"L19-03","num":3,"lv":18,"sec":18,"type":"num","q":"بيانات 20 طالبًا: الوسط 74.85، الوسيط 78.5، المنوال 89، والانحراف المعياري 21.98. معامل الالتواء (بيرسون) =","opts":null,"correct":null,"ans":null,"n":-0.64,"tol":0.02,"unit":"","exp":"معامل الالتواء = (الوسط − المنوال) ÷ الانحراف المعياري.","steps":["(74.85 − 89) ÷ 21.98","−14.15 ÷ 21.98 = −0.64 (التواء سالب)"],"src":"امتحان 2013/2014 — س3","tag":"مسألة — اكتب الإجابة"},{"id":"L19-04","num":4,"lv":18,"sec":18,"type":"num","q":"توزيع وحيد المنوال والتواء بسيط: الوسط الحسابي 90 والوسيط 85. المنوال تقريبًا =","opts":null,"correct":null,"ans":null,"n":75,"tol":0.5,"unit":"","exp":"العلاقة التقريبية: المنوال = 3 × الوسيط − 2 × الوسط.","steps":["المنوال = 3×85 − 2×90","255 − 180 = 75"],"src":"امتحان 2020/2021 — س1","tag":"مسألة — اكتب الإجابة"},{"id":"L19-05","num":5,"lv":18,"sec":18,"type":"mcq","q":"في التوزيع الملتوي التواءً موجبًا (يمينيًا):","opts":["الوسط أكبر الثلاثة والمنوال أصغرهم","الوسط أصغر الثلاثة والمنوال أكبرهم","الوسط = الوسيط = المنوال","المنوال أكبر من الوسط"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"في الالتواء الموجب الذيل الطويل ناحية القيم الكبيرة، والوسط هو اللي بيتسحب معاه، فيبقى الوسط أكبر الثلاثة والمنوال أصغرهم.","steps":[],"src":"المختصر — خصائص المتوسطات","tag":null},{"id":"L19-06","num":6,"lv":18,"sec":18,"type":"mcq","q":"لدراسة تماثل المنحنى التكراري نقارن:","opts":["الوسط الحسابي والوسيط والمنوال","المدى والتباين","التكرار النسبي والزاوية المركزية","عدد الفئات وطولها"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"لو الثلاثة متساويين فالتوزيع متماثل؛ ولو مختلفين فالترتيب بينهم بيحدد نوع الالتواء وقيمته.","steps":[],"src":"امتحان 2015 — س3 (ب)","tag":null},{"id":"L19-07","num":7,"lv":18,"sec":18,"type":"tf","q":"إذا كان معامل الالتواء يساوي صفرًا فالتوزيع متماثل.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"معامل الالتواء = (الوسط − المنوال) ÷ s، ولو بيساوي صفر يبقى الوسط = المنوال، وده حالة التماثل.","steps":[],"src":"المختصر — معامل الالتواء","tag":null},{"id":"L19-08","num":8,"lv":18,"sec":18,"type":"mcq","q":"معامل الالتواء يساوي:","opts":["(الوسط − المنوال) ÷ الانحراف المعياري","(الوسط + المنوال) ÷ الانحراف المعياري","الانحراف المعياري ÷ الوسط","المنوال ÷ الانحراف المعياري"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"معامل الالتواء بيرسون = (x̄ − المنوال) ÷ s، وإشارته بتحدد اتجاه الالتواء.","steps":[],"src":"المختصر — معامل الالتواء","tag":null},{"id":"L19-09","num":9,"lv":18,"sec":18,"type":"tf","q":"في الالتواء السالب يكون الذيل الطويل ناحية اليسار.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"الالتواء السالب معناه إن القيم الصغيرة هي اللي بتمتد في الذيل، والذيل بيبقى ناحية اليسار (القيم الأصغر).","steps":[],"src":"المذكرة","tag":null},{"id":"L19-10","num":10,"lv":18,"sec":18,"type":"num","q":"الوسط 60، والمنوال 54، والانحراف المعياري 6. معامل الالتواء =","opts":null,"correct":null,"ans":null,"n":1,"tol":0.01,"unit":"","exp":"معامل الالتواء = (الوسط − المنوال) ÷ s.","steps":["(60 − 54) ÷ 6","6 ÷ 6 = 1 (التواء موجب)"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L20-01","num":1,"lv":19,"sec":19,"type":"num","q":"n = 5، Σx = 10، Σy = 15، Σx² = 24، Σy² = 55، Σxy = 36. معامل الارتباط r =","opts":null,"correct":null,"ans":null,"n":0.95,"tol":0.01,"unit":"","exp":"r = [nΣxy − ΣxΣy] ÷ √{[nΣx² − (Σx)²][nΣy² − (Σy)²]}.","steps":["البسط = 5×36 − 10×15 = 180 − 150 = 30","المقام = √{[5×24 − 100][5×55 − 225]} = √(20 × 50) = 31.62","r = 30 ÷ 31.62 = 0.95"],"src":"المختصر — س20 (الورقة الثانية)","tag":"مسألة — اكتب الإجابة"},{"id":"L20-02","num":2,"lv":19,"sec":19,"type":"num","q":"بيانات 10 أفراد (دخل واستهلاك): n = 10، Σx = 665، Σy = 550، Σxy = 40,700، Σx² = 48,225، Σy² = 35,600. معامل الارتباط =","opts":null,"correct":null,"ans":null,"n":0.891,"tol":0.005,"unit":"","exp":"نفس قانون معامل الارتباط: r = [nΣxy − ΣxΣy] ÷ √{[nΣx² − (Σx)²][nΣy² − (Σy)²]}.","steps":["البسط = 10×40700 − 665×550 = 407000 − 365750 = 41250","المقام = √{[482250 − 442225][356000 − 302500]} = √(40025 × 53500) ≈ 46,275","r ≈ 0.891 (ارتباط طردي قوي)"],"src":"امتحان 2020/2021 — الورقة الثانية س4","tag":"مسألة — اكتب الإجابة"},{"id":"L20-03","num":3,"lv":19,"sec":19,"type":"mcq","q":"يُستخدم معامل الارتباط في قياس:","opts":["التغير في الأسعار","العلاقة بين الظواهر","المتوسطات","التشتت"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"معامل الارتباط بيقيس قوة واتجاه العلاقة بين متغيرين، مش التشتت ولا المتوسطات.","steps":[],"src":"المختصر — س8 (الورقة الثانية)","tag":null},{"id":"L20-04","num":4,"lv":19,"sec":19,"type":"mcq","q":"نقط الانتشار لبيانات الدخل والاستهلاك ترتفع من أسفل اليسار إلى أعلى اليمين. العلاقة بينهما:","opts":["طردية (موجبة) قوية وشبه خطية","عكسية قوية","ضعيفة جدًا","لا توجد علاقة"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"الارتفاع مع الزيادة في الاتجاهين معناه علاقة طردية، وانتظام النقط حوالين خط واحد معناه إنها قوية وشبه خطية.","steps":[],"src":"امتحان 2020/2021 — الورقة الثانية س4","tag":null},{"id":"L20-05","num":5,"lv":19,"sec":19,"type":"num","q":"إذا كان y = 2x − 3 لكل الأزواج، و Σx = 10، Σy = 5، Σxy = 70، Σx² = 50، Σy² = 125، n = 5. معامل الارتباط =","opts":null,"correct":null,"ans":null,"n":1,"tol":0.01,"unit":"","exp":"العلاقة خطية تامة، فمعامل الارتباط لازم يطلع 1.","steps":["r = [5×70 − 10×5] ÷ √{[5×50 − 100][5×125 − 25]}","300 ÷ √(150 × 600) = 300 ÷ 300","1 (ارتباط تام)"],"src":"امتحان 2015 — س4 (أ)","tag":"مسألة — اكتب الإجابة"},{"id":"L20-06","num":6,"lv":19,"sec":19,"type":"tf","q":"قيمة معامل الارتباط تتراوح بين −1 و +1.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"مدى معامل الارتباط من −1 (ارتباط عكسي تام) إلى +1 (ارتباط طردي تام)، والصفر يعني انعدام العلاقة الخطية.","steps":[],"src":"المذكرة","tag":null},{"id":"L20-07","num":7,"lv":19,"sec":19,"type":"mcq","q":"إذا كان معامل الارتباط = −0.9، فمعناه:","opts":["علاقة طردية قوية","علاقة عكسية قوية","لا توجد علاقة","علاقة ضعيفة"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"الإشارة السالبة معناها عكسية، والقيمة 0.9 قريبة من الواحد فمعناها قوية.","steps":[],"src":"المذكرة","tag":null},{"id":"L20-08","num":8,"lv":19,"sec":19,"type":"mcq","q":"إذا كان معامل الارتباط = 0، فمعناه:","opts":["لا توجد علاقة خطية بين المتغيرين","علاقة عكسية تامة","علاقة طردية تامة","خطأ في الحساب"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"الصفر معناه انعدام العلاقة الخطية، وممكن يكون فيه علاقة غير خطية (منحنية) رغم إن r = 0.","steps":[],"src":"المذكرة","tag":null},{"id":"L20-09","num":9,"lv":19,"sec":19,"type":"tf","q":"وجود ارتباط بين متغيرين يعني بالضرورة أن أحدهما سبب للآخر.","opts":null,"correct":null,"ans":"خطأ","n":null,"tol":null,"unit":"","exp":"الارتباط بيثبت وجود علاقة خطية بس، مش سببية. ممكن يكون فيه متغير تالت هو السبب الحقيقي في الاتنين.","steps":[],"src":"المذكرة","tag":null},{"id":"L20-10","num":10,"lv":19,"sec":19,"type":"mcq","q":"معامل الارتباط يُحسب باستخدام:","opts":["الوسط والوسيط","Σxy و Σx و Σy و Σx² و Σy²","التكرار المتجمع","المنوال"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"قانون r بيحتاج مجموع القيم ومجموع مربعاتها ومجموع حاصل ضربها، وعدد المشاهدات n.","steps":[],"src":"المختصر — قانون الارتباط","tag":null},{"id":"L21-01","num":1,"lv":20,"sec":20,"type":"num","q":"n = 10، Σx = 20، Σy = 80، ومعامل الانحدار b = 3. قيمة الثابت a في معادلة y = a + bx =","opts":null,"correct":null,"ans":null,"n":2,"tol":0.01,"unit":"","exp":"a = (Σy ÷ n) − b × (Σx ÷ n).","steps":["a = (80 ÷ 10) − 3 × (20 ÷ 10)","8 − 6 = 2"],"src":"المختصر — س21","tag":"مسألة — اكتب الإجابة"},{"id":"L21-02","num":2,"lv":20,"sec":20,"type":"num","q":"إذا كانت معادلة خط الانحدار y = 1 + 4x، فإن قيمة y عندما x = 6 =","opts":null,"correct":null,"ans":null,"n":25,"tol":0.01,"unit":"","exp":"بنعوّض بقيمة x في المعادلة.","steps":["y = 1 + 4 × 6 = 1 + 24","25"],"src":"المختصر — س22","tag":"مسألة — اكتب الإجابة"},{"id":"L21-03","num":3,"lv":20,"sec":20,"type":"num","q":"إذا كانت معادلة خط الانحدار y = 30 − 2x، فإن قيمة y عندما x = 5 =","opts":null,"correct":null,"ans":null,"n":20,"tol":0.01,"unit":"","exp":"بنعوّض بقيمة x في المعادلة.","steps":["y = 30 − 2 × 5 = 30 − 10","20"],"src":"المختصر — س22 (الورقة الثانية)","tag":"مسألة — اكتب الإجابة"},{"id":"L21-04","num":4,"lv":20,"sec":20,"type":"num","q":"معادلة الانحدار بين الدخل x والاستهلاك y هي: y = −13.54 + 1.0306 x. القيمة التقديرية للاستهلاك عندما يكون الدخل 200 =","opts":null,"correct":null,"ans":null,"n":192.6,"tol":0.3,"unit":"","exp":"بنعوّض بقيمة x = 200 في معادلة الانحدار.","steps":["y = −13.54 + 1.0306 × 200","1.0306 × 200 = 206.12","y = 206.12 − 13.54 = 192.58 ≈ 192.6"],"src":"امتحان 2020/2021 — الورقة الثانية س4","tag":"مسألة — اكتب الإجابة"},{"id":"L21-05","num":5,"lv":20,"sec":20,"type":"mcq","q":"في معادلة خط الانحدار y = a + bx، تُسمى b:","opts":["مقدارًا ثابتًا","ميل خط الانحدار","متغيرًا مستقلًا","متغيرًا تابعًا"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"b هي ميل خط الانحدار، وبتقيس مقدار التغير في y مقابل تغير وحدة واحدة في x. أما a فهي الجزء الثابت.","steps":[],"src":"المختصر — س21 (الورقة الثانية)","tag":null},{"id":"L21-06","num":6,"lv":20,"sec":20,"type":"tf","q":"تُستخدم معادلة خط الانحدار في عملية التنبؤ.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"بعد ما نحدد معادلة الانحدار من البيانات، بنستخدمها لتقدير قيم y لقيم x ما عندناش قياسات لها.","steps":[],"src":"المختصر — س3 (الورقة الثانية)","tag":null},{"id":"L21-07","num":7,"lv":20,"sec":20,"type":"mcq","q":"يتم التنبؤ بقيم الظواهر باستخدام:","opts":["الارتباط","الانحدار","مقاييس التباين","لا شيء مما ذكر"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"الارتباط بيقيس العلاقة، أما الانحدار فبيطلع معادلة تُستخدم في التنبؤ.","steps":[],"src":"المختصر — س6","tag":null},{"id":"L21-08","num":8,"lv":20,"sec":20,"type":"mcq","q":"في معادلة الانحدار y = a + bx، المتغير x هو:","opts":["المتغير التابع","المتغير المستقل","الثابت","معامل الارتباط"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"x هو المتغير المستقل (المفسِّر) اللي بنعوّض بيه، و y هو المتغير التابع اللي بنتوقعه.","steps":[],"src":"المذكرة","tag":null},{"id":"L21-09","num":9,"lv":20,"sec":20,"type":"num","q":"معادلة الانحدار y = 5 + 2.5x. القيمة المتوقعة لـ y عند x = 10 =","opts":null,"correct":null,"ans":null,"n":30,"tol":0.01,"unit":"","exp":"بنعوّض بقيمة x.","steps":["y = 5 + 2.5 × 10","5 + 25 = 30"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L21-10","num":10,"lv":20,"sec":20,"type":"tf","q":"إشارة ميل خط الانحدار b هي نفس إشارة معامل الارتباط r.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"لو الارتباط طردي يبقى الميل موجب، ولو عكسي يبقى الميل سالب، فالاتنين بيشيروا لنفس اتجاه العلاقة.","steps":[],"src":"المذكرة","tag":null},{"id":"L22-01","num":1,"lv":21,"sec":21,"type":"num","q":"خط الاتجاه العام لإنتاج سلعة هو y = 1 + 3x، والفترة من 1431هـ (x = 1) إلى 1437هـ (x = 7). الإنتاج في سنة 1437هـ =","opts":null,"correct":null,"ans":null,"n":22,"tol":0.5,"unit":"","exp":"بنعوّض بقيمة x المقابلة للسنة في معادلة الاتجاه.","steps":["سنة 1437هـ تقابل x = 7","y = 1 + 3 × 7 = 1 + 21","22"],"src":"المختصر — س23","tag":"مسألة — اكتب الإجابة"},{"id":"L22-02","num":2,"lv":21,"sec":21,"type":"num","q":"خط الاتجاه y = 5 + 3x، وسنة 1431هـ تقابل x = 1. الإنتاج المتوقع لسنة 1439هـ =","opts":null,"correct":null,"ans":null,"n":32,"tol":0.5,"unit":"","exp":"بنحدد قيمة x المقابلة للسنة ثم نعوّض.","steps":["1439هـ هي السنة التاسعة ← x = 9","y = 5 + 3 × 9 = 5 + 27","32"],"src":"المختصر — س23 (الورقة الثانية)","tag":"مسألة — اكتب الإجابة"},{"id":"L22-03","num":3,"lv":21,"sec":21,"type":"tf","q":"معادلة الاتجاه العام في السلاسل الزمنية هي نفس معادلة الانحدار y = a + bx، ويختلف المسمى فقط.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"المختصر بيقول بالنص: تسمى معادلة الانحدار بمعادلة الاتجاه العام، والمعادلة هي نفسها ولكن يتغير فقط المسمى.","steps":[],"src":"المختصر — السلاسل الزمنية","tag":null},{"id":"L22-04","num":4,"lv":21,"sec":21,"type":"num","q":"خط الاتجاه y = 10 + 4x، وسنة 1431هـ تقابل x = 1. القيمة المتوقعة لسنة 1436هـ =","opts":null,"correct":null,"ans":null,"n":34,"tol":0.5,"unit":"","exp":"1436هـ هي السنة السادسة من 1431هـ، إذن x = 6.","steps":["x = 6","y = 10 + 4 × 6 = 10 + 24","34"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L22-05","num":5,"lv":21,"sec":21,"type":"num","q":"خط الاتجاه y = 20 − 2x، وسنة 1440هـ تقابل x = 1. القيمة المتوقعة لسنة 1443هـ =","opts":null,"correct":null,"ans":null,"n":12,"tol":0.5,"unit":"","exp":"1443هـ هي السنة الرابعة من 1440هـ، إذن x = 4.","steps":["x = 4","y = 20 − 2 × 4 = 20 − 8","12"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L22-06","num":6,"lv":21,"sec":21,"type":"mcq","q":"في السلاسل الزمنية، المتغير x في معادلة الاتجاه يمثل عادة:","opts":["الزمن (السنوات أو الفترات)","القيم نفسها","التكرار","الوسط الحسابي"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"في السلسلة الزمنية بنرقّم الفترات 1، 2، 3… فالمتغير المستقل هو الزمن، والتابع هو قيمة الظاهرة.","steps":[],"src":"المذكرة","tag":null},{"id":"L22-07","num":7,"lv":21,"sec":21,"type":"mcq","q":"إذا كان ميل خط الاتجاه سالبًا، فمعناه أن الظاهرة:","opts":["تزيد مع الزمن","تقل مع الزمن","ثابتة","لا علاقة لها بالزمن"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"الميل b بيقيس التغير في الظاهرة لكل وحدة زمن؛ سالب معناه اتجاه نازل مع الزمن.","steps":[],"src":"المذكرة","tag":null},{"id":"L22-08","num":8,"lv":21,"sec":21,"type":"num","q":"خط الاتجاه y = 3 + 1.5x، وسنة الأساس تقابل x = 1. قيمة الظاهرة عند x = 8 =","opts":null,"correct":null,"ans":null,"n":15,"tol":0.01,"unit":"","exp":"بنعوّض بقيمة x في المعادلة.","steps":["y = 3 + 1.5 × 8","3 + 12 = 15"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L22-09","num":9,"lv":21,"sec":21,"type":"tf","q":"خط الاتجاه العام يُستخدم للتنبؤ بقيم الظاهرة في المستقبل.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"معادلة الاتجاه بتلخص نمط التغير مع الزمن، فبنمدها لفترات قادمة للتنبؤ، زي تقدير إنتاج سنة 1439هـ.","steps":[],"src":"المختصر — السلاسل الزمنية","tag":null},{"id":"L22-10","num":10,"lv":21,"sec":21,"type":"mcq","q":"لتقدير إنتاج سنة 1445هـ من خط الاتجاه، فإننا:","opts":["نعوّض بقيمة x المقابلة للسنة في المعادلة","نستخدم الوسط الحسابي للقيم","نستخدم المنوال","نرسم المدرج التكراري"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"بنحدد ترتيب السنة بالنسبة لسنة الأساس (x) ونعوّض في معادلة الاتجاه.","steps":[],"src":"المذكرة","tag":null},{"id":"L23-01","num":1,"lv":22,"sec":22,"type":"num","q":"ΣP1Q0 = 684 و ΣP0Q0 = 450. الرقم القياسي التجمعي المرجح لاسبير =","opts":null,"correct":null,"ans":null,"n":152,"tol":0.5,"unit":"%","exp":"رقم لاسبير = (ΣP1Q0 ÷ ΣP0Q0) × 100، وبيستخدم كميات سنة الأساس.","steps":["(684 ÷ 450) × 100","1.52 × 100 = 152%"],"src":"المختصر — س24","tag":"مسألة — اكتب الإجابة"},{"id":"L23-02","num":2,"lv":22,"sec":22,"type":"num","q":"ΣP1Q1 = 518 و ΣP0Q1 = 350. الرقم القياسي التجمعي المرجح لباش =","opts":null,"correct":null,"ans":null,"n":148,"tol":0.5,"unit":"%","exp":"رقم باش = (ΣP1Q1 ÷ ΣP0Q1) × 100، وبيستخدم كميات سنة المقارنة.","steps":["(518 ÷ 350) × 100","1.48 × 100 = 148%"],"src":"المختصر — س25","tag":"مسألة — اكتب الإجابة"},{"id":"L23-03","num":3,"lv":22,"sec":22,"type":"mcq","q":"رقم باش هو رقم قياسي يرجع بالكميات النسبية إلى:","opts":["سنة الأساس فقط","سنة المقارنة فقط","سنتي الأساس والمقارنة","لا شيء مما ذكر"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"رقم باش بيوزن بكميات سنة المقارنة (Q1)، بخلاف لاسبير اللي بيوزن بكميات سنة الأساس (Q0).","steps":[],"src":"المختصر — س24","tag":null},{"id":"L23-04","num":4,"lv":22,"sec":22,"type":"mcq","q":"تُستخدم الأرقام القياسية في:","opts":["معادلة خط الانحدار","معامل الارتباط","السلاسل الزمنية فقط","قياس التغير في أسعار السلع بين فترتين زمنيتين"],"correct":3,"ans":null,"n":null,"tol":null,"unit":"","exp":"الرقم القياسي بيقيس التغير النسبي في الأسعار (أو الكميات) بين سنة أساس وسنة مقارنة.","steps":[],"src":"المختصر — س8","tag":null},{"id":"L23-05","num":5,"lv":22,"sec":22,"type":"num","q":"الرقم القياسي البسيط: سعر سنة المقارنة 50 جنيهًا، وسعر سنة الأساس 40 جنيهًا. الرقم القياسي =","opts":null,"correct":null,"ans":null,"n":125,"tol":0.5,"unit":"%","exp":"الرقم القياسي البسيط = (P1 ÷ P0) × 100.","steps":["(50 ÷ 40) × 100","1.25 × 100 = 125%"],"src":"المختصر — قانون الرقم القياسي البسيط","tag":"مسألة — اكتب الإجابة"},{"id":"L23-06","num":6,"lv":22,"sec":22,"type":"mcq","q":"الرقم القياسي التجمعي المرجح لاسبير يستخدم أوزان:","opts":["كميات سنة الأساس","كميات سنة المقارنة","كميات السنتين معًا","بدون أوزان"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"لاسبير بيرجّح بكميات سنة الأساس Q0، وده اللي بيفرقه عن باش.","steps":[],"src":"المختصر — قانون لاسبير","tag":null},{"id":"L23-07","num":7,"lv":22,"sec":22,"type":"mcq","q":"رقم باش يستخدم أوزان:","opts":["كميات سنة الأساس","كميات سنة المقارنة","كميات السنتين معًا","بدون أوزان"],"correct":1,"ans":null,"n":null,"tol":null,"unit":"","exp":"باش بيرجّح بكميات سنة المقارنة Q1، فبياخد التغير في نمط الاستهلاك في الحسبان.","steps":[],"src":"المختصر — قانون باش","tag":null},{"id":"L23-08","num":8,"lv":22,"sec":22,"type":"num","q":"ΣP1Q0 = 900 و ΣP0Q0 = 750. رقم لاسبير =","opts":null,"correct":null,"ans":null,"n":120,"tol":0.5,"unit":"%","exp":"رقم لاسبير = (ΣP1Q0 ÷ ΣP0Q0) × 100.","steps":["(900 ÷ 750) × 100","1.2 × 100 = 120%"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"},{"id":"L23-09","num":9,"lv":22,"sec":22,"type":"tf","q":"الرقم القياسي البسيط = (سعر سنة المقارنة ÷ سعر سنة الأساس) × 100.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"ده قانون الرقم القياسي البسيط، وبيتقاس بالنسبة لسنة أساس نختارها = 100.","steps":[],"src":"المختصر — قانون الرقم القياسي البسيط","tag":null},{"id":"L23-10","num":10,"lv":22,"sec":22,"type":"tf","q":"إذا كان الرقم القياسي لأسعار سنة 2020 بالنسبة لسنة 2019 يساوي 120، فمعناه أن الأسعار زادت 20%.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"سنة الأساس = 100، والرقم 120 معناه زيادة 20% في الأسعار عن سنة الأساس.","steps":[],"src":"المذكرة","tag":null},{"id":"L24-01","num":1,"lv":23,"sec":23,"type":"num","q":"كيس به 4 كرات بيضاء و2 سوداء، وكيس آخر به 3 بيضاء و5 سوداء. سُحبت كرة من كل كيس. احتمال أن تكون الكرتان بيضاوين =","opts":null,"correct":null,"ans":null,"n":0.25,"tol":0.005,"unit":"","exp":"الحادثتان مستقلتان، فبنضرب الاحتمالين: P = (4/6) × (3/8).","steps":["P = (4 ÷ 6) × (3 ÷ 8)","12 ÷ 48 = 1 ÷ 4 = 0.25"],"src":"امتحان 2020/2021 — س6","tag":"مسألة — اكتب الإجابة"},{"id":"L24-02","num":2,"lv":23,"sec":23,"type":"num","q":"بنفس الكيسين السابقين (4 بيضاء و2 سوداء / 3 بيضاء و5 سوداء). احتمال أن تكون الكرتان سوداوين =","opts":null,"correct":null,"ans":null,"n":0.208,"tol":0.005,"unit":"","exp":"P = (2/6) × (5/8).","steps":["P = (2 ÷ 6) × (5 ÷ 8)","10 ÷ 48 = 5 ÷ 24 ≈ 0.208"],"src":"امتحان 2020/2021 — س6","tag":"مسألة — اكتب الإجابة"},{"id":"L24-03","num":3,"lv":23,"sec":23,"type":"num","q":"صندوق به 6 كرات حمراء و4 بيضاء. سُحبت 3 كرات بإرجاع. احتمال ظهور كرتين حمراء وكرة بيضاء =","opts":null,"correct":null,"ans":null,"n":0.432,"tol":0.005,"unit":"","exp":"بالإرجاع، الحوادث مستقلة: 3 ترتيبات × (6/10)² × (4/10).","steps":["P = 3 × (0.6)² × 0.4","3 × 0.36 × 0.4 = 0.432"],"src":"امتحان 2020/2021 — الورقة الثانية س6","tag":"مسألة — اكتب الإجابة"},{"id":"L24-04","num":4,"lv":23,"sec":23,"type":"num","q":"نفس الصندوق (6 حمراء و4 بيضاء)، سحب 3 كرات بإرجاع. احتمال ظهور كرة بيضاء على الأكثر =","opts":null,"correct":null,"ans":null,"n":0.648,"tol":0.005,"unit":"","exp":"«على الأكثر واحدة بيضاء» = صفر بيضاء + واحدة بيضاء، والحادثتان متتامتان مع «2 أو 3 بيضاء».","steps":["P(0 بيضاء) = (0.6)³ = 0.216","P(1 بيضاء) = 0.432","المجموع = 0.216 + 0.432 = 0.648"],"src":"امتحان 2020/2021 — الورقة الثانية س6","tag":"مسألة — اكتب الإجابة"},{"id":"L24-05","num":5,"lv":23,"sec":23,"type":"num","q":"نفس الصندوق (6 حمراء و4 بيضاء)، لكن السحب 3 كرات بدون إرجاع. احتمال ظهور كرتين حمراء =","opts":null,"correct":null,"ans":null,"n":0.5,"tol":0.005,"unit":"","exp":"بدون إرجاع نستخدم التوافيق: P = [C(6,2) × C(4,1)] ÷ C(10,3).","steps":["C(6,2) = 15، C(4,1) = 4، C(10,3) = 120","P = (15 × 4) ÷ 120 = 60 ÷ 120","0.5"],"src":"امتحان 2020/2021 — الورقة الثانية س6","tag":"مسألة — اكتب الإجابة"},{"id":"L24-06","num":6,"lv":23,"sec":23,"type":"num","q":"نفس الصندوق (6 حمراء و4 بيضاء)، سحب 3 بدون إرجاع. احتمال ظهور كرة بيضاء على الأكثر =","opts":null,"correct":null,"ans":null,"n":0.667,"tol":0.005,"unit":"","exp":"P = [C(6,3) + C(6,2)×C(4,1)] ÷ C(10,3).","steps":["C(6,3) = 20، C(6,2)×C(4,1) = 60","P = (20 + 60) ÷ 120 = 80 ÷ 120","≈ 0.667"],"src":"امتحان 2020/2021 — الورقة الثانية س6","tag":"مسألة — اكتب الإجابة"},{"id":"L24-07","num":7,"lv":23,"sec":23,"type":"num","q":"نفس الصندوق (6 حمراء و4 بيضاء)، سحب 3 بدون إرجاع. احتمال أن تكون الكرات من نفس اللون =","opts":null,"correct":null,"ans":null,"n":0.8,"tol":0.005,"unit":"","exp":"«نفس اللون» = 2 حمراء + 1 بيضاء، أو 2 بيضاء + 1 حمراء.","steps":["[C(6,2)×C(4,1) + C(4,2)×C(6,1)] ÷ 120","(60 + 36) ÷ 120 = 96 ÷ 120","0.8"],"src":"امتحان 2020/2021 — الورقة الثانية س6","tag":"مسألة — اكتب الإجابة"},{"id":"L24-08","num":8,"lv":23,"sec":23,"type":"mcq","q":"احتمال أي حادثة يقع دائمًا بين:","opts":["0 و 1","−1 و 1","1 و 100","0 و 360"],"correct":0,"ans":null,"n":null,"tol":null,"unit":"","exp":"الاحتمال عدد بين 0 (حادثة مستحيلة) و1 (حادثة مؤكدة)، ومجموع احتمالات الحوادث المتنافية = 1.","steps":[],"src":"المذكرة","tag":null},{"id":"L24-09","num":9,"lv":23,"sec":23,"type":"tf","q":"إذا كان احتمال حادثة 0.3، فإن احتمال عدم حدوثها 0.7.","opts":null,"correct":null,"ans":"صح","n":null,"tol":null,"unit":"","exp":"احتمال المتممة = 1 − الاحتمال، لأن مجموع احتمال الحدوث وعدمه = 1.","steps":[],"src":"المذكرة","tag":null},{"id":"L24-10","num":10,"lv":23,"sec":23,"type":"num","q":"عدد توافيق اختيار 3 كرات من 10 كرات، أي C(10,3) =","opts":null,"correct":null,"ans":null,"n":120,"tol":0.5,"unit":"","exp":"C(n,r) = n! ÷ [r! × (n−r)!].","steps":["C(10,3) = (10 × 9 × 8) ÷ (3 × 2 × 1)","720 ÷ 6 = 120"],"src":"المذكرة","tag":"مسألة — اكتب الإجابة"}]};</script>
+<script>
+(function(){
+'use strict';
+
+var ITEMS = DATA.items, SEC = DATA.sections, LEVELS = DATA.levels, PER = 10;
+var ROUNDS = LEVELS.length;
+var LETTERS = ['أ','ب','ج','د'];
+var KEY = 'stats_game_v1';
+var MAXH = 3;
+var NS = 'http://www.w3.org/2000/svg';
+var app = document.getElementById('app');
+
+/* ================= storage ================= */
+function probe(){
+  try { localStorage.setItem('__kwm_p','1'); localStorage.removeItem('__kwm_p'); return true; }
+  catch(e){ return false; }
+}
+var STORAGE_OK = probe();
+
+function fresh(){ return {v:1, sound:true, stars:{}, results:{}, bestScore:0, bestStreak:0, live:null}; }
+
+function load(){
+  var s = fresh();
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return s;
+    var o = JSON.parse(raw);
+    if(!o || o.v !== 1) return s;
+    s.sound = o.sound !== false;
+    if(o.stars && typeof o.stars === 'object'){
+      for(var k in o.stars){
+        var v = o.stars[k];
+        if(/^\d+$/.test(k) && Number(k) < ROUNDS && typeof v === 'number' && v >= 0 && v <= 3) s.stars[k] = Math.floor(v);
+      }
+    }
+    if(o.results && typeof o.results === 'object'){
+      for(var k2 in o.results){
+        var r = o.results[k2];
+        if(r && r.answers && typeof r.answers === 'object' && typeof r.correct === 'number' &&
+           typeof r.total === 'number' && /^\d+$/.test(k2) && Number(k2) < ROUNDS){
+          s.results[k2] = {answers:r.answers, correct:r.correct, total:r.total, score:r.score||0, at:r.at||0};
+        }
+      }
+    }
+    if(typeof o.bestScore === 'number' && o.bestScore > 0) s.bestScore = o.bestScore;
+    if(typeof o.bestStreak === 'number' && o.bestStreak > 0) s.bestStreak = o.bestStreak;
+    if(o.live && typeof o.live === 'object' && typeof o.live.lv === 'number' &&
+       o.live.lv >= 0 && o.live.lv < ROUNDS && o.live.answers && typeof o.live.answers === 'object'){
+      var L = o.live;
+      s.live = {
+        lv: L.lv,
+        i: Math.max(0, Math.floor(L.i || 0)),
+        answers: L.answers,
+        hearts: Math.max(0, Math.min(MAXH, typeof L.hearts === 'number' ? L.hearts : MAXH)),
+        score: Math.max(0, L.score || 0),
+        streak: Math.max(0, L.streak || 0),
+        maxStreak: Math.max(0, L.maxStreak || 0),
+        locked: false
+      };
+      var len = levelItems(s.live.lv).length;
+      if(L.pending){ s.live.i = Math.min(len, s.live.i + 1); }
+      if(s.live.i > len) s.live.i = len;
+    }
+  }catch(e){ return fresh(); }
+  return s;
+}
+var st = load();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+
+/* ================= helpers ================= */
+function el(tag, cls, txt){
+  var e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(txt !== undefined && txt !== null) e.textContent = txt;
+  return e;
+}
+function sEl(tag, attrs){
+  var e = document.createElementNS(NS, tag);
+  for(var k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+function levelItems(lv){ var out = [], i; for(i = 0; i < ITEMS.length; i++){ if(ITEMS[i].lv === lv) out.push(ITEMS[i]); } return out; }
+function typeLabel(it){
+  if(it.type === 'tf') return 'صح أو خطأ';
+  if(it.type === 'num') return it.tag || 'مسألة';
+  return it.tag || 'اختيار من متعدد';
+}
+function parseNum(txt){
+  if(txt === null || txt === undefined) return null;
+  var s = String(txt).trim();
+  if(!s) return null;
+  s = s.replace(/[٠-٩]/g, function(d){ return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); })
+       .replace(/[۰-۹]/g, function(d){ return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); });
+  s = s.replace(/[٬,\u066C\u060C]/g, '').replace(/٫/g, '.').replace(/[−–—]/g, '-').replace(/\s+/g, '').replace(/%$/, '');
+  if(/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(s)){
+    var p = s.split('/');
+    var a = Number(p[0]), b = Number(p[1]);
+    if(b !== 0 && isFinite(a) && isFinite(b)) return a / b;
+    return null;
+  }
+  var v = Number(s);
+  return isFinite(v) ? v : null;
+}
+function fmtNum(v){
+  if(Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
+  return String(Number(v.toFixed(4)));
+}
+function isCorrect(it, a){
+  if(a === undefined || a === null || a === '') return false;
+  if(it.type === 'mcq') return a === it.correct;
+  if(it.type === 'num'){
+    var v = (typeof a === 'number') ? a : parseNum(a);
+    if(v === null) return false;
+    return Math.abs(v - it.n) <= (it.tol || 0.01) + 1e-9;
+  }
+  return (a === 0) === (it.ans === 'صح');
+}
+function answerText(it, a){
+  if(a === undefined || a === null || a === '') return 'مجاوبتش';
+  if(it.type === 'mcq') return LETTERS[a] + ' - ' + it.opts[a];
+  if(it.type === 'num') return fmtNum(Number(a)) + (it.unit ? ' ' + it.unit : '');
+  return a === 0 ? 'صح' : 'خطأ';
+}
+function correctText(it){
+  if(it.type === 'mcq') return LETTERS[it.correct] + ' - ' + it.opts[it.correct];
+  if(it.type === 'num') return fmtNum(it.n) + (it.unit ? ' ' + it.unit : '');
+  return it.lbl || it.ans;
+}
+function starsOf(i){ return st.stars[i] || 0; }
+function isCleared(i){ return starsOf(i) === 3; }
+function isUnlocked(i){ return i === 0 || isCleared(i - 1); }
+function firstOpen(){
+  for(var i = 0; i < ROUNDS; i++){ if(!isCleared(i)) return i; }
+  return -1;
+}
+function totalStars(){ var n = 0; for(var k in st.stars) n += st.stars[k] || 0; return n; }
+function mult(streak){
+  if(streak <= 0) return 1;
+  return Math.min(1 + 0.5 * (streak - 1), 4);
+}
+function multTxt(m){ return '×' + (m % 1 === 0 ? m : m.toFixed(1)); }
+
+/* ================= sound ================= */
+var AC = null;
+function ac(){
+  if(AC) return AC;
+  try{
+    var C = window.AudioContext || window.webkitAudioContext;
+    if(C) AC = new C();
+  }catch(e){ AC = null; }
+  return AC;
+}
+function tone(freq, delay, dur, type, vol){
+  if(!st.sound) return;
+  var c = ac(); if(!c) return;
+  if(c.state === 'suspended'){ try{ c.resume(); }catch(e){} }
+  try{
+    var o = c.createOscillator(), g = c.createGain();
+    var t = c.currentTime + (delay || 0);
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.16, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  }catch(e){}
+}
+function sCorrect(){ tone(680, 0, 0.11, 'sine', 0.15); tone(1020, 0.07, 0.15, 'sine', 0.13); }
+function sWrong(){ tone(210, 0, 0.15, 'square', 0.09); tone(140, 0.10, 0.22, 'sawtooth', 0.07); }
+function sLevel(){ [523, 659, 784, 1047].forEach(function(f, i){ tone(f, i * 0.09, 0.24, 'triangle', 0.13); }); }
+function sStar(i){ tone(880 + i * 240, 0, 0.13, 'triangle', 0.12); }
+function sLock(){ tone(150, 0, 0.12, 'sine', 0.08); }
+
+/* ================= confetti ================= */
+var fx = document.getElementById('fx'), fxc = fx.getContext('2d');
+var parts = [], rafId = null, fxEnd = 0;
+function sizeFx(){
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  fx.width = Math.round(innerWidth * dpr);
+  fx.height = Math.round(innerHeight * dpr);
+  fxc.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+sizeFx();
+function stopFx(){
+  parts = [];
+  if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+  fxc.clearRect(0, 0, innerWidth, innerHeight);
+}
+function burst(){ if(!document.querySelector('.endwrap')) return;
+  var W = innerWidth, H = innerHeight;
+  var colors = ['#a78bfa','#34d399','#fbbf24','#f472b6','#60a5fa','#fb923c'];
+  parts = [];
+  for(var i = 0; i < 110; i++){
+    var ang = Math.random() * Math.PI * 2;
+    var sp = 2.5 + Math.random() * 6.5;
+    parts.push({
+      x: W / 2 + (Math.random() - 0.5) * 40,
+      y: H * 0.32,
+      vx: Math.cos(ang) * sp,
+      vy: Math.sin(ang) * sp - 4.5,
+      w: 5 + Math.random() * 5,
+      h: 8 + Math.random() * 7,
+      r: Math.random() * 6,
+      vr: (Math.random() - 0.5) * 0.35,
+      c: colors[i % colors.length]
+    });
+  }
+  fxEnd = Date.now() + 2600;
+  if(!rafId) rafId = requestAnimationFrame(loop);
+}
+function loop(){
+  var now = Date.now();
+  fxc.clearRect(0, 0, innerWidth, innerHeight);
+  var alive = false;
+  for(var i = 0; i < parts.length; i++){
+    var p = parts[i];
+    p.vy += 0.22; p.vx *= 0.995; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+    if(p.y < innerHeight + 40) alive = true;
+    fxc.save();
+    fxc.translate(p.x, p.y);
+    fxc.rotate(p.r);
+    fxc.fillStyle = p.c;
+    fxc.globalAlpha = now > fxEnd ? Math.max(0, 1 - (now - fxEnd) / 500) : 1;
+    fxc.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    fxc.restore();
+  }
+  if(alive && now < fxEnd + 500){
+    rafId = requestAnimationFrame(loop);
+  } else {
+    fxc.clearRect(0, 0, innerWidth, innerHeight);
+    parts = []; rafId = null;
+  }
+}
+
+/* ================= toast ================= */
+var toastEl = null, toastTimer = null;
+function toast(msg){
+  if(toastEl) toastEl.remove();
+  toastEl = el('div', 'toast', msg);
+  document.body.appendChild(toastEl);
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ if(toastEl){ toastEl.remove(); toastEl = null; } }, 2100);
+}
+
+/* ================= mascot ================= */
+function mascotSvg(size, mood){
+  var d = document.createElement('div');
+  d.innerHTML = '<svg viewBox="0 0 64 64" class="mascot' + (mood ? ' ' + mood : '') + '" style="width:' + size + 'px;height:' + size + 'px" aria-hidden="true">' +
+    '<path d="M32 6v6" stroke="var(--accent2)" stroke-width="3.5" stroke-linecap="round"/>' +
+    '<circle cx="32" cy="5" r="3.6" fill="var(--gold)"/>' +
+    '<rect x="7" y="11" width="50" height="47" rx="17" fill="var(--accent)"/>' +
+    '<ellipse cx="21" cy="21" rx="8" ry="5" fill="#ffffff" opacity="0.18"/>' +
+    '<circle class="eye" cx="24" cy="31" r="4.6" fill="#ffffff"/>' +
+    '<circle class="eye" cx="40" cy="31" r="4.6" fill="#ffffff"/>' +
+    '<path class="mouth" d="M24 40q8 7 16 0" stroke="#ffffff" stroke-width="3.2" fill="none" stroke-linecap="round"/>' +
+    '</svg>';
+  return d.firstChild;
+}
+
+/* ================= icons ================= */
+function heartSvg(){
+  var s = sEl('svg', {viewBox:'0 0 24 24', 'class':'heart', 'aria-hidden':'true'});
+  s.appendChild(sEl('path', {d:'M12 21s-7.5-4.7-9.4-9A5.2 5.2 0 0 1 12 6.6 5.2 5.2 0 0 1 21.4 12c-1.9 4.3-9.4 9-9.4 9z'}));
+  return s;
+}
+function lockSvg(){
+  var s = sEl('svg', {viewBox:'0 0 24 24', 'class':'lock', 'aria-hidden':'true'});
+  s.appendChild(sEl('rect', {x:'5', y:'10.5', width:'14', height:'10', rx:'2.4'}));
+  s.appendChild(sEl('path', {d:'M8.5 10.5V7.6a3.5 3.5 0 0 1 7 0v2.9', fill:'none', stroke:'currentColor', 'stroke-width':'2'}));
+  return s;
+}
+function flameSvg(){
+  var s = sEl('svg', {viewBox:'0 0 24 24', 'class':'flame', 'aria-hidden':'true'});
+  s.appendChild(sEl('path', {d:'M12 2c.6 3.2-1.6 4.4-2.9 6.1C7.7 10 6.5 11.7 6.5 14a5.5 5.5 0 0 0 11 0c0-2.1-.9-3.7-2-5.2-.6.7-1.2 1-1.9 1 .9-2.6.4-5.6-1.6-7.8z'}));
+  return s;
+}
+function speakerSvg(){
+  var s = sEl('svg', {viewBox:'0 0 24 24', 'class':'ic', 'aria-hidden':'true'});
+  s.appendChild(sEl('path', {d:'M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z'}));
+  var w1 = sEl('path', {d:'M15.5 8.8a4.6 4.6 0 0 1 0 6.4', fill:'none', stroke:'currentColor', 'stroke-width':'2', 'stroke-linecap':'round', 'class':'wave'});
+  var w2 = sEl('path', {d:'M18.2 6.2a8.3 8.3 0 0 1 0 11.6', fill:'none', stroke:'currentColor', 'stroke-width':'2', 'stroke-linecap':'round', 'class':'wave'});
+  var sl = sEl('path', {d:'M4.5 19.5 19.5 4.5', fill:'none', stroke:'currentColor', 'stroke-width':'2.2', 'stroke-linecap':'round', 'class':'slash'});
+  s.appendChild(w1); s.appendChild(w2); s.appendChild(sl);
+  return s;
+}
+
+/* ================= map ================= */
+var STEP = 96, TOP = 14, NODED = 64, XF = [0.5, 0.19, 0.5, 0.81];
+
+function showMap(){
+  stopFx();
+  app.textContent = '';
+  window.scrollTo(0, 0);
+
+  var top = el('div', 'topbar');
+  var brand = el('div', 'brand');
+  brand.appendChild(mascotSvg(46, 'happy'));
+  var bt = el('div');
+  bt.appendChild(el('h1', null, 'مبادئ الإحصاء'));
+  var credit = el('div', 'credit');
+  credit.appendChild(el('span', 'c1', 'إعداد: عبدالوهاب أحمد عمار'));
+  credit.appendChild(el('span', 'c2', 'شعبة تبريد وتكييف — الفرقة الثالثة'));
+  bt.appendChild(credit);
+  brand.appendChild(bt);
+  top.appendChild(brand);
+
+  var tools = el('div', 'tools');
+  var mute = el('button', 'iconbtn' + (st.sound ? '' : ' muted'));
+  mute.type = 'button';
+  mute.setAttribute('aria-label', st.sound ? 'اقفل الصوت' : 'شغّل الصوت');
+  mute.id = 'muteBtn';
+  mute.appendChild(speakerSvg());
+  mute.addEventListener('click', toggleMute);
+  var rst = el('button', 'iconbtn');
+  rst.type = 'button';
+  rst.setAttribute('aria-label', 'تصفير التقدم');
+  rst.id = 'resetBtn';
+  rst.appendChild((function(){
+    var s = sEl('svg', {viewBox:'0 0 24 24', 'class':'ic', 'aria-hidden':'true'});
+    s.appendChild(sEl('path', {d:'M12 5a7 7 0 1 1-6.6 4.7', fill:'none', stroke:'currentColor', 'stroke-width':'2.2', 'stroke-linecap':'round'}));
+    s.appendChild(sEl('path', {d:'M4 4v5h5', fill:'none', stroke:'currentColor', 'stroke-width':'2.2', 'stroke-linecap':'round', 'stroke-linejoin':'round'}));
+    return s;
+  })());
+  rst.addEventListener('click', askReset);
+  tools.appendChild(mute); tools.appendChild(rst);
+  top.appendChild(tools);
+  app.appendChild(top);
+
+  var stats = el('div', 'stats');
+  function stat(v, label, cls){
+    var d = el('div', 'stat' + (cls ? ' ' + cls : ''));
+    d.appendChild(el('b', null, String(v)));
+    d.appendChild(el('span', null, label));
+    return d;
+  }
+  stats.appendChild(stat(totalStars() + '/' + (ROUNDS * 3), 'نجوم', 'gold'));
+  stats.appendChild(stat(st.bestStreak, 'أطول سلسلة', 'fire'));
+  stats.appendChild(stat(st.bestScore, 'أعلى نقطة'));
+  app.appendChild(stats);
+
+  var wrap = el('div', 'mapwrap');
+  var svg = sEl('svg', {'class':'trail', 'aria-hidden':'true'});
+  wrap.appendChild(svg);
+  wrap.style.height = (TOP + ROUNDS * STEP + 6) + 'px';
+
+  var cur = firstOpen();
+  for(var i = 0; i < ROUNDS; i++){
+    var unlocked = isUnlocked(i), cleared = isCleared(i), stars = starsOf(i);
+    var cls = cleared ? 'done' : (!unlocked ? 'locked' : (i === cur ? 'cur' : 'open'));
+    var b = el('button', 'node ' + cls);
+    b.type = 'button';
+    b.setAttribute('data-i', String(i));
+    b.style.top = (TOP + i * STEP) + 'px';
+    b.style.left = (XF[i % 4] * 100) + '%';
+    b.setAttribute('aria-label', 'المرحلة ' + (i + 1) + (cleared ? ' مخلصة ب' + stars + ' نجوم' : (unlocked ? ' مفتوحة' : ' مقفولة')));
+
+    var disc = el('span', 'disc', String(i + 1));
+    if(!unlocked) disc.appendChild(lockSvg());
+    b.appendChild(disc);
+
+    var srow = el('span', 'stars');
+    for(var k = 0; k < 3; k++){
+      var sp = el('i', 'st' + (k < stars ? ' on' : ''));
+      sp.textContent = '★';
+      srow.appendChild(sp);
+    }
+    b.appendChild(srow);
+    b.appendChild(el('span', 'ntitle', LEVELS[i].s));
+    if(st.live && st.live.lv === i && !cleared) b.appendChild(el('span', 'tag', 'مكمّل'));
+    else if(i === cur && !cleared) b.appendChild(el('span', 'tag', 'العب'));
+
+    b.addEventListener('click', (function(idx){ return function(){ nodeTap(idx); }; })(i));
+    wrap.appendChild(b);
+  }
+  app.appendChild(wrap);
+
+  var foot = el('div', 'mapfoot', ITEMS.length + ' سؤال في ' + ROUNDS + ' مرحلة: اختيار من متعدد، صح/خطأ، ومسائل بتكتب إجابتها. المرحلة بتفتح اللي بعدها لما تجيب 10 من 10.');
+  app.appendChild(foot);
+
+  if(!STORAGE_OK){
+    app.appendChild(el('div', 'note', 'المتصفح ده مش بيسمح بحفظ التقدم، فلو قفلت الصفحة هتبدأ من الأول. افتح الملف في Chrome من الملفات.'));
+  }
+
+  requestAnimationFrame(function(){
+    drawTrail();
+    if(cur > 2){
+      var cn = wrap.querySelector('.node.cur');
+      if(cn) cn.scrollIntoView({block: 'center'});
+    }
+  });
+}
+
+function drawTrail(){
+  var wrap = document.querySelector('.mapwrap');
+  if(!wrap) return;
+  var svg = wrap.querySelector('.trail');
+  if(!svg) return;
+  var W = wrap.clientWidth, H = wrap.clientHeight;
+  if(!W) return;
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.setAttribute('width', W);
+  svg.setAttribute('height', H);
+
+  var pts = [];
+  for(var i = 0; i < ROUNDS; i++) pts.push({x: XF[i % 4] * W, y: TOP + i * STEP + NODED / 2});
+
+  function pathTo(n){
+    var d = 'M' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
+    for(var j = 1; j <= n; j++){
+      var p0 = pts[j - 1], p1 = pts[j], my = (p0.y + p1.y) / 2;
+      d += ' C' + p0.x.toFixed(1) + ' ' + my.toFixed(1) + ' ' + p1.x.toFixed(1) + ' ' + my.toFixed(1) + ' ' + p1.x.toFixed(1) + ' ' + p1.y.toFixed(1);
+    }
+    return d;
+  }
+
+  svg.textContent = '';
+  var base = sEl('path', {d: pathTo(ROUNDS - 1), fill: 'none', 'stroke-linecap': 'round', 'stroke-dasharray': '1 12', 'stroke-width': '5'});
+  base.style.stroke = 'var(--trail)';
+  svg.appendChild(base);
+
+  var cur = firstOpen();
+  var upto = cur === -1 ? ROUNDS - 1 : cur;
+  if(upto > 0){
+    var prog = sEl('path', {d: pathTo(upto), fill: 'none', 'stroke-linecap': 'round', 'stroke-width': '5', opacity: '0.85'});
+    prog.style.stroke = 'var(--accent2)';
+    svg.appendChild(prog);
+  }
+}
+
+var rszTimer = null;
+window.addEventListener('resize', function(){
+  if(rszTimer) clearTimeout(rszTimer);
+  rszTimer = setTimeout(function(){
+    sizeFx();
+    if(document.querySelector('.mapwrap')) drawTrail();
+  }, 120);
+});
+
+function nodeTap(i){
+  if(!isUnlocked(i)){ sLock(); toast('المرحلة دي مقفولة — خلّص اللي قبلها بـ10 من 10'); return; }
+  openSheet(i);
+}
+
+/* ================= sheet ================= */
+function closeSheet(){
+  var s = document.querySelector('.scrim');
+  if(s) s.remove();
+}
+function openSheet(i){
+  closeSheet();
+  var scrim = el('div', 'scrim');
+  var sheet = el('div', 'sheet');
+  var cleared = isCleared(i), res = st.results[i], stars = starsOf(i);
+
+  sheet.appendChild(el('h3', null, 'المرحلة ' + (i + 1) + ' — ' + LEVELS[i].n));
+  var sr = el('div', 'shstars');
+  for(var k = 0; k < 3; k++){
+    var s = el('span', k < stars ? 'on' : '', '★');
+    sr.appendChild(s);
+  }
+  sheet.appendChild(sr);
+
+  var liveHere = st.live && st.live.lv === i && st.live.i > 0 ? st.live : null;
+  var info = 'لسه ما بدأتهاش';
+  if(liveHere) info = 'واقف عند سؤال ' + (liveHere.i + 1) + ' من ' + levelItems(i).length + ' · ' + liveHere.score + ' نقطة';
+  else if(res) info = 'أحسن نتيجة: ' + (res.score || 0) + ' نقطة · صح ' + res.correct + ' من ' + res.total;
+  else if(cleared) info = 'خلصتها';
+  sheet.appendChild(el('div', 'shinfo', info));
+
+  var btns = el('div', 'btns');
+  var play = el('button', 'btn primary', liveHere ? 'كمّل من سؤال ' + (liveHere.i + 1) : (res ? 'العب تاني' : 'العب'));
+  play.type = 'button';
+  play.id = 'sheetPlay';
+  play.addEventListener('click', function(){
+    closeSheet();
+    if(liveHere) showPlay(); else startLevel(i);
+  });
+  btns.appendChild(play);
+
+  if(liveHere){
+    var fresh = el('button', 'btn ghost', 'من الأول');
+    fresh.type = 'button';
+    fresh.id = 'sheetFresh';
+    fresh.addEventListener('click', function(){ closeSheet(); startLevel(i); });
+    btns.appendChild(fresh);
+  }
+
+  if(res){
+    var rev = el('button', 'btn ghost', 'شوف التصحيح');
+    rev.type = 'button';
+    rev.id = 'sheetReview';
+    rev.addEventListener('click', function(){ closeSheet(); showReview(i); });
+    btns.appendChild(rev);
+  }
+  var back = el('button', 'btn ghost', 'رجوع');
+  back.type = 'button';
+  back.id = 'sheetBack';
+  back.addEventListener('click', closeSheet);
+  btns.appendChild(back);
+
+  sheet.appendChild(btns);
+  scrim.appendChild(sheet);
+  scrim.addEventListener('click', function(e){ if(e.target === scrim) closeSheet(); });
+  document.body.appendChild(scrim);
+}
+
+/* ================= play ================= */
+var refs = {};
+
+function startLevel(lv){
+  stopFx();
+  st.live = {lv: lv, i: 0, answers: {}, hearts: MAXH, score: 0, streak: 0, maxStreak: 0, locked: false};
+  save();
+  showPlay();
+}
+
+function showPlay(){
+  if(!st.live){ showMap(); return; }
+  stopFx();
+  app.textContent = '';
+  refs = {};
+
+  var hud = el('div', 'hud');
+
+  var hearts = el('div', 'hearts');
+  refs.hearts = [];
+  for(var h = 0; h < MAXH; h++){
+    var hv = heartSvg();
+    hearts.appendChild(hv);
+    refs.hearts.push(hv);
+  }
+  hud.appendChild(hearts);
+
+  var mid = el('div', 'hudmid');
+  var sbox = el('div', 'hnum');
+  refs.score = el('b', null, '0');
+  sbox.appendChild(refs.score);
+  sbox.appendChild(el('span', null, 'نقط'));
+  mid.appendChild(sbox);
+
+  var stk = el('div', 'streak');
+  refs.streakBox = stk;
+  stk.appendChild(flameSvg());
+  refs.streak = el('b', null, '0');
+  stk.appendChild(refs.streak);
+  refs.mult = el('span', 'mult', '×1');
+  stk.appendChild(refs.mult);
+  mid.appendChild(stk);
+
+  var qbox = el('div', 'hnum');
+  refs.count = el('b', null, '1/10');
+  qbox.appendChild(refs.count);
+  qbox.appendChild(el('span', null, 'سؤال'));
+  mid.appendChild(qbox);
+  hud.appendChild(mid);
+
+  var x = el('button', 'xbtn', '✕');
+  x.type = 'button';
+  x.id = 'exitBtn';
+  x.setAttribute('aria-label', 'خروج للخريطة');
+  x.addEventListener('click', function(){ save(); showMap(); });
+  hud.appendChild(x);
+
+  app.appendChild(hud);
+
+  var bar = el('div', 'qbar');
+  refs.fill = el('i');
+  bar.appendChild(refs.fill);
+  app.appendChild(bar);
+
+  refs.main = el('main', 'playmain');
+  app.appendChild(refs.main);
+
+  renderQ();
+}
+
+function updateHud(){
+  var live = st.live;
+  if(!live) return;
+  var items = levelItems(live.lv);
+  if(refs.score) refs.score.textContent = String(live.score);
+  if(refs.count) refs.count.textContent = Math.min(live.i + 1, items.length) + '/' + items.length;
+  if(refs.streak) refs.streak.textContent = String(live.streak);
+  if(refs.mult) refs.mult.textContent = multTxt(mult(live.streak));
+  if(refs.streakBox) refs.streakBox.classList.toggle('hot', live.streak >= 3);
+  for(var i = 0; i < refs.hearts.length; i++){
+    refs.hearts[i].classList.toggle('dead', i >= live.hearts);
+  }
+  if(refs.fill) refs.fill.style.width = Math.round((live.i / items.length) * 100) + '%';
+}
+
+function renderQ(){
+  var live = st.live;
+  if(!live){ showMap(); return; }
+  var items = levelItems(live.lv);
+  if(live.hearts <= 0){ finishLevel('hearts'); return; }
+  if(live.i >= items.length){ finishLevel('done'); return; }
+
+  var it = items[live.i];
+  updateHud();
+  refs.main.textContent = '';
+  window.scrollTo(0, 0);
+
+  var meta = el('div', 'qmeta');
+  meta.appendChild(el('span', null, 'مرحلة ' + (live.lv + 1) + ' من ' + ROUNDS + ' · ' + LEVELS[live.lv].n));
+  meta.appendChild(el('span', null, 'سؤال ' + (live.i + 1) + ' من ' + items.length));
+  refs.main.appendChild(meta);
+  refs.main.appendChild(buildCard(it, live));
+}
+
+function buildCard(it, live){
+  var card = el('section', 'qcard');
+
+  var top = el('div', 'badges');
+  top.appendChild(el('span', 'badge num', 'سؤال ' + it.num));
+  top.appendChild(el('span', 'badge', typeLabel(it)));
+  if(it.src) top.appendChild(el('span', 'badge src', 'من ' + it.src));
+  card.appendChild(top);
+
+  card.appendChild(el('div', 'qtext', it.q));
+
+  if(it.type === 'num'){
+    var box = el('div', 'numwrap');
+    var f = el('input', 'numfield');
+    f.type = 'text';
+    f.setAttribute('inputmode', 'decimal');
+    f.setAttribute('autocomplete', 'off');
+    f.setAttribute('dir', 'ltr');
+    f.setAttribute('aria-label', 'اكتب الإجابة بالأرقام');
+    f.id = 'numField';
+    f.placeholder = 'اكتب الإجابة';
+    box.appendChild(f);
+    if(it.unit) box.appendChild(el('span', 'numunit', it.unit));
+    card.appendChild(box);
+    var btn = el('button', 'btn primary numsend', 'تأكيد الإجابة');
+    btn.type = 'button';
+    btn.id = 'numSend';
+    btn.addEventListener('click', function(){ answer(f.value, card, it, true); });
+    f.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); answer(f.value, card, it, true); }
+    });
+    card.appendChild(btn);
+    return card;
+  }
+
+  var wrap = el('div', 'opts' + (it.type === 'mcq' ? '' : ' tf'));
+  if(it.type === 'mcq'){
+    it.opts.forEach(function(txt, idx){
+      var b = el('button', 'opt');
+      b.type = 'button';
+      b.setAttribute('data-i', String(idx));
+      b.appendChild(el('span', 'letter', LETTERS[idx]));
+      b.appendChild(el('span', 'otext', txt));
+      b.addEventListener('click', function(){ answer(idx, card, it); });
+      wrap.appendChild(b);
+    });
+  } else {
+    [['صح', 0], ['خطأ', 1]].forEach(function(pair){
+      var b = el('button', 'opt tfopt');
+      b.type = 'button';
+      b.setAttribute('data-i', String(pair[1]));
+      b.appendChild(el('span', 'tflabel', pair[0]));
+      b.addEventListener('click', function(){ answer(pair[1], card, it); });
+      wrap.appendChild(b);
+    });
+  }
+  card.appendChild(wrap);
+  return card;
+}
+
+function answer(idx, card, it){
+  var live = st.live;
+  if(!live || live.locked) return;
+  live.locked = true;
+  live.pending = true;
+  live.answers[it.id] = idx;
+
+  var ok = isCorrect(it, idx);
+  var opts = card.querySelectorAll('.opt');
+  for(var i = 0; i < opts.length; i++){
+    var oi = Number(opts[i].getAttribute('data-i'));
+    if(oi === idx) opts[i].classList.add(ok ? 'right' : 'wrong');
+    else opts[i].classList.add('dim');
+    opts[i].disabled = true;
+  }
+  var nw = card.querySelector('.numwrap');
+  if(nw){
+    nw.classList.add(ok ? 'right' : 'wrong');
+    var nf = card.querySelector('.numfield');
+    if(nf) nf.disabled = true;
+    var nb = card.querySelector('.numsend');
+    if(nb){ nb.disabled = true; nb.textContent = ok ? 'تمام' : 'شوف التصحيح'; }
+  }
+
+  if(ok){
+    live.streak++;
+    if(live.streak > live.maxStreak) live.maxStreak = live.streak;
+    var m = mult(live.streak);
+    var gained = Math.round(100 * m);
+    live.score += gained;
+    floatPoints(gained);
+    sCorrect();
+    if(refs.streakBox){
+      refs.streakBox.classList.add('bump');
+      setTimeout(function(){ refs.streakBox.classList.remove('bump'); }, 190);
+    }
+  } else {
+    live.streak = 0;
+    live.hearts = Math.max(0, live.hearts - 1);
+    card.classList.add('shake');
+    breakHeart(live.hearts);
+    sWrong();
+  }
+
+  updateHud();
+  save();
+
+  var delay = ok ? 780 : 1080;
+  if(live.hearts <= 0) delay += 150;
+
+  setTimeout(function(){
+    live.pending = false;
+    if(live.hearts <= 0){ save(); finishLevel('hearts'); return; }
+    live.i++;
+    live.locked = false;
+    save();
+    if(live.i >= levelItems(live.lv).length) finishLevel('done');
+    else renderQ();
+  }, delay);
+}
+
+function floatPoints(pts){
+  var anchor = refs.score;
+  if(!anchor) return;
+  var r = anchor.getBoundingClientRect();
+  var f = el('div', 'floatpts', '+' + pts);
+  f.style.top = (r.bottom - 6) + 'px';
+  f.style.left = (r.left + r.width / 2 - 16) + 'px';
+  document.body.appendChild(f);
+  anchor.classList.add('bump');
+  setTimeout(function(){ anchor.classList.remove('bump'); }, 340);
+  setTimeout(function(){ if(f.parentNode) f.remove(); }, 1000);
+}
+function comboTag(card, streak, m){
+  var c = el('div', 'combotag', 'سلسلة ' + streak + ' ' + multTxt(m));
+  card.appendChild(c);
+  setTimeout(function(){ if(c.parentNode) c.remove(); }, 950);
+}
+function breakHeart(idx){
+  var h = refs.hearts && refs.hearts[idx];
+  if(!h) return;
+  h.classList.add('breaking');
+  setTimeout(function(){ h.classList.add('dead'); h.classList.remove('breaking'); }, 340);
+}
+
+/* ================= end of level ================= */
+function finishLevel(reason){
+  var live = st.live;
+  if(!live){ showMap(); return; }
+  var items = levelItems(live.lv);
+  var correct = 0, answered = 0;
+  items.forEach(function(it){
+    var a = live.answers[it.id];
+    if(a !== undefined && a !== null){ answered++; if(isCorrect(it, a)) correct++; }
+  });
+  var total = items.length;
+  var perfect = correct === total;
+  var stars = perfect ? 3 : (correct >= total - 1 ? 2 : (correct >= total - 2 ? 1 : 0));
+  if(answered < total) stars = Math.min(stars, 1);
+
+  var lv = live.lv;
+  var bonus = perfect ? 500 : 0;
+  var score = live.score + bonus, maxStreak = live.maxStreak;
+  var answers = {};
+  for(var k in live.answers) answers[k] = live.answers[k];
+
+  st.results[lv] = {answers: answers, correct: correct, total: total, score: score, at: Date.now()};
+  st.stars[lv] = Math.max(st.stars[lv] || 0, stars);
+  if(score > st.bestScore) st.bestScore = score;
+  if(maxStreak > st.bestStreak) st.bestStreak = maxStreak;
+  st.live = null;
+  save();
+
+  showEnd(lv, {stars: stars, perfect: perfect, score: score, bonus: bonus, correct: correct, total: total, maxStreak: maxStreak, reason: reason});
+}
+
+function showEnd(lv, info){
+  app.textContent = '';
+  window.scrollTo(0, 0);
+
+  var wrap = el('div', 'endwrap');
+  wrap.appendChild(mascotSvg(74, info.perfect ? 'happy' : 'sad'));
+
+  var sr = el('div', 'starfly');
+  for(var k = 0; k < 3; k++){
+    var s = el('span', 'bigstar' + (k < info.stars ? ' on' : ''), '★');
+    sr.appendChild(s);
+  }
+  wrap.appendChild(sr);
+
+  var big = el('div', 'bigscore', '0');
+  wrap.appendChild(big);
+  wrap.appendChild(el('div', 'endlbl', 'نقطة المرحلة ' + (lv + 1) + (info.bonus ? ' · مكافأة البيرفكت ' + info.bonus : '')));
+
+  var title, sub;
+  if(info.perfect){
+    if(lv === ROUNDS - 1){
+      title = 'خلصت المنهج كله!';
+      sub = ITEMS.length + ' سؤال، وكل مرحلة بـ10 من 10. جامد.';
+    } else {
+      title = 'بيرفكت! المرحلة الجاية فتحت';
+      sub = '10 من 10، ولا قلب ضاع.';
+    }
+  } else if(info.reason === 'hearts'){
+    title = 'القلوب خلصت';
+    sub = 'خدت ' + info.correct + ' من ' + info.total + ' وقلوبك خلصت. عيدها وخلّي القلوب التلاتة معاك.';
+  } else {
+    title = info.correct === 0 ? 'كله غلط يا صاحبي' : ('فاضل ' + (info.total - info.correct) + ' غلط');
+    sub = 'لازم الـ10 صح كلهم عشان المرحلة تفتح. بص على التصحيح وعيدها.';
+  }
+  wrap.appendChild(el('div', 'endtitle', title));
+  wrap.appendChild(el('div', 'endsub', sub));
+
+  var es = el('div', 'endstats');
+  function esd(v, l){
+    var d = el('div');
+    d.appendChild(el('b', null, String(v)));
+    d.appendChild(el('span', null, l));
+    return d;
+  }
+  es.appendChild(esd(info.correct + '/' + info.total, 'صح'));
+  es.appendChild(esd(info.maxStreak, 'أطول سلسلة'));
+  es.appendChild(esd(st.bestScore, 'أعلى نقطة'));
+  wrap.appendChild(es);
+
+  var btns = el('div', 'endbtns');
+  if(info.perfect && lv < ROUNDS - 1){
+    var nx = el('button', 'btn primary good', 'اللي بعده');
+    nx.type = 'button'; nx.id = 'nextBtn';
+    nx.addEventListener('click', function(){ startLevel(lv + 1); });
+    btns.appendChild(nx);
+  } else if(info.perfect && lv === ROUNDS - 1){
+    var fin = el('button', 'btn primary good', 'الخريطة');
+    fin.type = 'button'; fin.id = 'nextBtn';
+    fin.addEventListener('click', showMap);
+    btns.appendChild(fin);
+  } else {
+    var rt = el('button', 'btn primary', 'عيد المحاولة');
+    rt.type = 'button'; rt.id = 'retryBtn';
+    rt.addEventListener('click', function(){ startLevel(lv); });
+    btns.appendChild(rt);
+  }
+
+  var row = el('div', 'btnrow');
+  var rev = el('button', 'btn ghost', 'شوف التصحيح');
+  rev.type = 'button'; rev.id = 'reviewBtn';
+  rev.addEventListener('click', function(){ showReview(lv); });
+  row.appendChild(rev);
+  var mp = el('button', 'btn ghost', 'الخريطة');
+  mp.type = 'button'; mp.id = 'mapBtn';
+  mp.addEventListener('click', showMap);
+  row.appendChild(mp);
+  btns.appendChild(row);
+  wrap.appendChild(btns);
+
+  app.appendChild(wrap);
+
+  // score count-up
+  var target = info.score, t0 = performance.now(), dur = 650;
+  (function tick(now){
+    var p = Math.max(0, Math.min(1, (now - t0) / dur));
+    var e = 1 - Math.pow(1 - p, 3);
+    big.textContent = String(Math.round(target * e));
+    if(p < 1) requestAnimationFrame(tick);
+  })(performance.now());
+
+  // stars + sounds
+  for(var j = 0; j < info.stars; j++){
+    (function(n){ setTimeout(function(){ sStar(n); }, 120 + n * 160); })(j);
+  }
+  if(info.perfect){
+    setTimeout(function(){ sLevel(); burst(); }, 300);
+  }
+}
+
+/* ================= review ================= */
+function showReview(lv){
+  stopFx();
+  var res = st.results[lv];
+  if(!res){ showMap(); return; }
+  app.textContent = '';
+  window.scrollTo(0, 0);
+
+  var head = el('div', 'revhead');
+  var back = el('button', 'xbtn', '✕');
+  back.type = 'button'; back.id = 'revBack';
+  back.setAttribute('aria-label', 'رجوع');
+  back.addEventListener('click', showMap);
+  head.appendChild(back);
+  var hd = el('div');
+  hd.style.flex = '1 1 auto';
+  hd.appendChild(el('h2', null, 'تصحيح المرحلة ' + (lv + 1) + ' — ' + LEVELS[lv].n));
+  hd.appendChild(el('div', 'mini', res.correct + ' من ' + res.total + ' · ' + (res.score || 0) + ' نقطة'));
+  head.appendChild(hd);
+  app.appendChild(head);
+
+  var list = el('div', 'revlist');
+  var items = levelItems(lv);
+  var prevSec = null;
+  items.forEach(function(it){
+    if(it.sec !== prevSec){
+      if(prevSec !== null) list.appendChild(el('div', 'secthead', SEC[it.sec]));
+      prevSec = it.sec;
+    }
+    var a = res.answers[it.id];
+    var good = isCorrect(it, a);
+    var c = el('div', 'corr ' + (good ? 'ok' : 'bad'));
+
+    var top = el('div', 'badges');
+    top.appendChild(el('span', 'mark', good ? '✓' : '✗'));
+    top.appendChild(el('span', 'badge num', 'سؤال ' + it.num));
+    top.appendChild(el('span', 'badge', typeLabel(it)));
+    if(it.book === 1) top.appendChild(el('span', 'badge booktag', 'من الكتاب'));
+    c.appendChild(top);
+
+    c.appendChild(el('div', 'sec', SEC[it.sec]));
+    c.appendChild(el('div', 'qtext', it.q));
+
+    var mine = el('div', 'ansline mine');
+    mine.appendChild(el('span', 'lab', 'إجابتك'));
+    mine.appendChild(el('span', 'val', answerText(it, a)));
+    c.appendChild(mine);
+
+    if(!good){
+      var gl = el('div', 'ansline good');
+      gl.appendChild(el('span', 'lab', 'الصح'));
+      gl.appendChild(el('span', 'val', correctText(it)));
+      c.appendChild(gl);
+    }
+    if(it.exp){
+      var ex = el('div', 'expl');
+      ex.appendChild(el('div', 'explab', 'ليه؟'));
+      ex.appendChild(el('div', 'exptext', it.exp));
+      c.appendChild(ex);
+    }
+    if(it.steps && it.steps.length){
+      var sb = el('div', 'steps');
+      sb.appendChild(el('div', 'explab', 'خطوات الحل'));
+      it.steps.forEach(function(line, k){
+        var row = el('div', 'steprow');
+        row.appendChild(el('span', 'stepnum', String(k + 1)));
+        row.appendChild(el('span', 'steptext', line));
+        sb.appendChild(row);
+      });
+      c.appendChild(sb);
+    }
+    list.appendChild(c);
+  });
+
+  var backBtn = el('button', 'btn primary', 'الخريطة');
+  backBtn.type = 'button'; backBtn.id = 'revMap';
+  backBtn.addEventListener('click', showMap);
+  list.appendChild(backBtn);
+  app.appendChild(list);
+}
+
+/* ================= reset / mute ================= */
+function askReset(){
+  closeSheet();
+  var scrim = el('div', 'scrim');
+  var sheet = el('div', 'sheet');
+  sheet.appendChild(el('h3', null, 'تصفير كل حاجة؟'));
+  sheet.appendChild(el('div', 'shinfo', 'هتمسح النجوم والنقط والتقدم كله وتبدأ من المرحلة 1. مفيش رجوع.'));
+  var btns = el('div', 'btns');
+  var yes = el('button', 'btn primary', 'امسح');
+  yes.type = 'button'; yes.id = 'resetYes';
+  yes.addEventListener('click', function(){
+    st = fresh();
+    save();
+    closeSheet();
+    showMap();
+    toast('اتصفّر — يلا من الأول');
+  });
+  var no = el('button', 'btn ghost', 'إلغاء');
+  no.type = 'button'; no.id = 'resetNo';
+  no.addEventListener('click', closeSheet);
+  btns.appendChild(yes); btns.appendChild(no);
+  sheet.appendChild(btns);
+  scrim.appendChild(sheet);
+  scrim.addEventListener('click', function(e){ if(e.target === scrim) closeSheet(); });
+  document.body.appendChild(scrim);
+}
+
+function toggleMute(){
+  st.sound = !st.sound;
+  save();
+  var b = document.getElementById('muteBtn');
+  if(b){
+    b.classList.toggle('muted', !st.sound);
+    b.setAttribute('aria-label', st.sound ? 'اقفل الصوت' : 'شغّل الصوت');
+  }
+  if(st.sound) sCorrect();
+  toast(st.sound ? 'الصوت شغال' : 'الصوت مقفول');
+}
+
+/* ================= boot ================= */
+if(st.live){ showPlay(); } else { showMap(); }
+
+// expose a tiny hook for automated checks
+window.__kwm = {
+  state: function(){ return st; },
+  cur: function(){
+    if(!st.live) return null;
+    var arr = levelItems(st.live.lv);
+    return {lv: st.live.lv, i: st.live.i, id: (arr[st.live.i] || {}).id || null};
+  },
+  goto: function(lv){ startLevel(lv); },
+  map: function(){ st.live = null; save(); showMap(); },
+  audio: function(){ return AC ? AC.state : 'none'; },
+  rounds: ROUNDS,
+  items: ITEMS.length
+};
+})();
+
+</script>
+</body>
+</html>
